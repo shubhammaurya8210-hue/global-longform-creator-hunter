@@ -1,0 +1,9 @@
+requests>=2.32.0
+beautifulsoup4>=4.12.0
+playwright>=1.49.0
+playwright-stealth>=2.0.0
+yt-dlp>=2025.1.1
+ddgs>=7.0.0
+bilibili-api-python>=17.4.0
+bilibili-cli>=0.1.0
+pypinyin>=0.53.0
