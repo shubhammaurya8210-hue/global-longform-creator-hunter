@@ -782,6 +782,16 @@
         "https://www.youtube.com/watch?v=dAE1_re5wCs&feature=youtu.be"
       ],
       "ts": "2026-12-26"
+    },
+    "bilibili:3461581595740512": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-26"
+    },
+    "bilibili:36166023": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-26"
     }
   }
 }
