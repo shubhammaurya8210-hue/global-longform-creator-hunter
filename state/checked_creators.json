@@ -599,6 +599,75 @@
         "https://yandex.com/images/search?cbir_id=216221%2FhVrH3u_0USqoHF2PIWwwOg9370&search_client=unknown&pos=16&rpt=imageview&img_url=https%3A%2F%2Fimg.youtube.com%2Fvi%2FvNRl-STFcR8%2Fmaxresdefault.jpg&lr=21464&cbir_page=similar&url=https%3A%2F%2Favatars.mds.yandex.net%2Fget-images-cbir%2F216221%2FhVrH3u_0USqoHF2PIWwwOg9370%2Forig"
       ],
       "ts": "2026-12-26"
+    },
+    "bilibili:3546689080133740": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/channel/UCdp0yMuZv6fLOx24FKLYdbA",
+        "https://www.youtube.com/@Yefoodtour/playlists?utm_medium=organic&utm_source=yandexsmartcamera",
+        "https://www.youtube.com/watch?v=kIJ3M7hKl6k",
+        "https://www.youtube.com/watch?v=UAc-M2LhaHI",
+        "https://www.youtube.com/watch?v=2wa7ahk3riI",
+        "https://www.youtube.com/watch?v=EL767W6wi8g",
+        "https://www.youtube.com/watch?v=9RkkmNxsHZA",
+        "https://www.youtube.com/watch?app=desktop&v=O7leqSL8NVw",
+        "https://www.youtube.com/watch?v=Dxh2Oda_BQw",
+        "https://www.youtube.com/watch?v=Wq7lAt8cwBA",
+        "https://www.youtube.com/watch?v=5HfY_bROVOg",
+        "https://www.youtube.com/watch?v=KWnv0WqRpUA",
+        "https://www.youtube.com/watch?v=IBtjVxyfFO8"
+      ],
+      "ts": "2026-12-26"
+    },
+    "rutube:23475136": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-26"
+    },
+    "bilibili:3493114834585984": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-26"
+    },
+    "bilibili:386184914": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-26"
+    },
+    "bilibili:382375531": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-26"
+    },
+    "bilibili:1563385862": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-26"
+    },
+    "bilibili:15874359": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-26"
+    },
+    "bilibili:3691009347160188": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-26"
+    },
+    "bilibili:480878656": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-26"
+    },
+    "bilibili:3494360247175408": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-26"
+    },
+    "bilibili:1320937503": {
+      "status": "REJECTED_FILTER",
+      "reason": "excluded genre/compilation/gaming/recap keyword",
+      "ts": "2026-12-26"
     }
   }
 }
