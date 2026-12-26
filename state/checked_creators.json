@@ -147,19 +147,9 @@
       "reason": "low activity (0 uploads in 30d < 5)",
       "ts": "2026-12-26"
     },
-    "bilibili:3546387130092158": {
-      "status": "APPROVED_YT_ABANDONED",
-      "score": 91,
-      "ts": "2026-12-26"
-    },
     "niconico:21699169": {
       "status": "REJECTED_FILTER",
       "reason": "only 2/5 videos >= 120s",
-      "ts": "2026-12-26"
-    },
-    "bilibili:480878656": {
-      "status": "APPROVED_YT_ABANDONED",
-      "score": 89,
       "ts": "2026-12-26"
     },
     "niconico:2618583": {
