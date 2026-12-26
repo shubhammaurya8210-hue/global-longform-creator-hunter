@@ -1,5 +1,6 @@
 import base64
 import json
+import os
 import random
 import re
 import shutil
@@ -565,6 +566,95 @@ def _layer7_gemini_same_creator(
     return is_exact_visual, 75 if is_exact_visual else 0
 
 
+def _serpapi_google_lens_final_gate(
+    creator: dict[str, Any],
+    stats: dict[str, Any],
+    source_b64s: list[str],
+    gemini_key: str | None,
+    already_seen_keys: set[str],
+) -> dict[str, Any]:
+    """
+    FINAL STAGE (quota-preserving): Run SerpApi Google Lens ONLY on creators who already passed
+    all free layers (Bio + YT Live + Bing/Yahoo + Yandex). Never wastes searches on rejected accounts,
+    and automatically disables Google Lens cleanly (without stopping automation) when the 250 quota runs out.
+    """
+    api_key = os.environ.get("SERPAPI_KEY", "").strip()
+    if not api_key:
+        return {"status": "disabled", "hits": 0, "left": None, "confirmed": []}
+
+    left: int | None = None
+    try:
+        acc = requests.get("https://serpapi.com/account.json", params={"api_key": api_key}, timeout=12)
+        if acc.status_code == 200:
+            ad = acc.json()
+            left = int(ad.get("total_searches_left") if ad.get("total_searches_left") is not None else ad.get("plan_searches_left") or 0)
+            if left <= 0:
+                print("  [8Layer] SerpApi Google Lens quota exhausted (0 left) — auto-disabled; continuing 24/7 automation!", flush=True)
+                return {"status": "quota_exhausted", "hits": 0, "left": 0, "confirmed": []}
+    except Exception:
+        pass
+
+    # Candidate public HTTPS images (max 3 per surviving finalist: top thumbnail, avatar, 2nd thumbnail)
+    raw_urls = [
+        stats.get("top_video", {}).get("thumbnail") or "",
+        creator.get("avatar_url") or "",
+        (creator.get("videos") or [{}, {}])[1].get("thumbnail") if len(creator.get("videos") or []) > 1 else "",
+    ]
+    img_urls: list[str] = []
+    for u in raw_urls:
+        u_clean = str(u or "").strip()
+        if u_clean.startswith("//"):
+            u_clean = "https:" + u_clean
+        elif u_clean.startswith("http://"):
+            u_clean = "https://" + u_clean[7:]
+        if u_clean.startswith("https://") and u_clean not in img_urls:
+            img_urls.append(u_clean)
+
+    serp_hits = 0
+    serp_cands: list[dict[str, Any]] = []
+    for idx, img_u in enumerate(img_urls[:3], 1):
+        try:
+            resp = requests.get(
+                "https://serpapi.com/search.json",
+                params={"engine": "google_lens", "type": "all", "url": img_u, "api_key": api_key},
+                timeout=28,
+            )
+            data = resp.json() if "json" in (resp.headers.get("content-type") or "").lower() else {}
+            err_msg = str(data.get("error") or "").lower()
+            if resp.status_code in (402, 429) or any(k in err_msg for k in ("run out of searches", "quota", "exceeded", "limit")):
+                print("  [8Layer] SerpApi 250-search quota finished — auto-disabling Google Lens; continuing 24/7 automation!", flush=True)
+                return {"status": "quota_exhausted", "hits": serp_hits, "left": 0, "confirmed": []}
+            if resp.status_code != 200 or err_msg:
+                print(f"  [warn] SerpApi Lens error on img {idx}: {resp.status_code} {err_msg[:100]}", flush=True)
+                continue
+
+            if left is not None:
+                left = max(0, left - 1)
+            links: list[str] = []
+            for item in [*(data.get("exact_matches") or []), *(data.get("visual_matches") or [])]:
+                if isinstance(item, dict) and item.get("link"):
+                    links.append(str(item["link"]))
+            for su in _extract_social_urls(links):
+                serp_hits += 1
+                k = _norm_social_key(su)
+                if k not in already_seen_keys:
+                    already_seen_keys.add(k)
+                    serp_cands.append({"source": f"Final Stage (SerpApi Google Lens #{idx})", "url": su})
+        except Exception as exc:
+            print(f"  [warn] SerpApi Lens request exception: {exc}", flush=True)
+
+    confirmed: list[dict[str, Any]] = []
+    for cand in serp_cands[:12]:
+        meta = _fetch_yt_fb_metadata(cand)
+        same, conf = _layer7_gemini_same_creator(source_b64s, creator, meta, gemini_key)
+        if same:
+            meta["confidence"] = conf
+            confirmed.append(meta)
+
+    print(f"  [8Layer] SerpApi Google Lens Final Gate: checked={len(img_urls[:3])}, social_hits={serp_hits}, confirmed={len(confirmed)}, left={left}", flush=True)
+    return {"status": "verified", "hits": serp_hits, "left": left, "confirmed": confirmed}
+
+
 def verify_creator_8layer(
     creator: dict[str, Any],
     stats: dict[str, Any],
@@ -669,21 +759,15 @@ def verify_creator_8layer(
         "lens_hits": lens_hits,
         "lens_blocked": lens_blocked,
         "audited_l7": len(ordered_cands),
+        "serpapi_status": "not_run",
+        "serpapi_hits": 0,
+        "serpapi_left": None,
     }
 
-    if not confirmed_same:
-        print(f"  [8Layer] VERDICT=CLEAN (0 confirmed matches)", flush=True)
-        return {
-            "status": "CLEAN",
-            "vip_no_overseas_claim": vip_claim,
-            "matched_urls": [],
-            "audit_stats": audit_stats,
-        }
-
-    # Layer 8: Strict anti-false-positive check across ALL confirmed matches
-    # If ANY confirmed match is < 180 days (6 months) OR timestamp unknown (e.g., Facebook), HARD REJECT.
     now_ts = int(datetime.now(timezone.utc).timestamp())
-    abandoned_candidates: list[dict[str, Any]] = []
+
+    # First check Layer 8 on free-layer matches (reject active <180d BEFORE spending any SerpApi quota!)
+    pre_abandoned: list[dict[str, Any]] = []
     for m in confirmed_same:
         ch_url = m.get("channel_url") or m["url"]
         last_ts = _check_channel_last_upload_ts(ch_url, pre_ts=int(m.get("latest_upload_ts") or 0))
@@ -705,15 +789,55 @@ def verify_creator_8layer(
                 "audit_stats": audit_stats,
             }
         months = max(6, int(round(age_days / 30.0)))
-        abandoned_candidates.append({"url": ch_url, "months": months})
+        pre_abandoned.append({"url": ch_url, "months": months})
 
-    best_ab = abandoned_candidates[0]
+    # FINAL STAGE: Only surviving finalists reach SerpApi Google Lens (saves the 250/month quota!)
+    seen_all = {_norm_social_key(c["url"]) for c in [*bio_cands, *text_cands, *visual_cands]}
+    serp_res = _serpapi_google_lens_final_gate(creator, stats, source_b64s, gemini_key, seen_all)
+    audit_stats["serpapi_status"] = serp_res["status"]
+    audit_stats["serpapi_hits"] = serp_res["hits"]
+    audit_stats["serpapi_left"] = serp_res["left"]
+
+    for m in serp_res["confirmed"]:
+        ch_url = m.get("channel_url") or m["url"]
+        last_ts = _check_channel_last_upload_ts(ch_url, pre_ts=int(m.get("latest_upload_ts") or 0))
+        if last_ts == 0:
+            print(f"  [8Layer] VERDICT=REJECTED_ACTIVE_YT_FB via SerpApi Lens (unknown date on {m['url']})", flush=True)
+            return {
+                "status": "REJECTED_ACTIVE_YT_FB",
+                "vip_no_overseas_claim": vip_claim,
+                "matched_urls": [x["url"] for x in [*confirmed_same, *serp_res["confirmed"]]],
+                "audit_stats": audit_stats,
+            }
+        age_days = (now_ts - last_ts) / 86400.0
+        if age_days < 180:
+            print(f"  [8Layer] VERDICT=REJECTED_ACTIVE_YT_FB via SerpApi Lens (active {age_days:.1f}d ago on {ch_url})", flush=True)
+            return {
+                "status": "REJECTED_ACTIVE_YT_FB",
+                "vip_no_overseas_claim": vip_claim,
+                "matched_urls": [x["url"] for x in [*confirmed_same, *serp_res["confirmed"]]],
+                "audit_stats": audit_stats,
+            }
+        months = max(6, int(round(age_days / 30.0)))
+        pre_abandoned.append({"url": ch_url, "months": months})
+
+    all_confirmed = [*confirmed_same, *serp_res["confirmed"]]
+    if not all_confirmed:
+        print(f"  [8Layer] VERDICT=CLEAN (0 confirmed matches; serpapi={serp_res['status']})", flush=True)
+        return {
+            "status": "CLEAN",
+            "vip_no_overseas_claim": vip_claim,
+            "matched_urls": [],
+            "audit_stats": audit_stats,
+        }
+
+    best_ab = pre_abandoned[0]
     print(f"  [8Layer] VERDICT=YT_ABANDONED ({best_ab['months']}m ago on {best_ab['url']})", flush=True)
     return {
         "status": "YT_ABANDONED",
         "vip_no_overseas_claim": vip_claim,
         "abandoned_url": best_ab["url"],
         "abandoned_label": f"{best_ab['months']} months ago",
-        "matched_urls": [x["url"] for x in confirmed_same],
+        "matched_urls": [x["url"] for x in all_confirmed],
         "audit_stats": audit_stats,
     }
