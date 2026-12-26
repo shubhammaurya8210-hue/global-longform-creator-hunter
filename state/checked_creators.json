@@ -527,6 +527,78 @@
       "status": "REJECTED_FILTER",
       "reason": "avg_views=94 < 15000",
       "ts": "2026-12-26"
+    },
+    "bilibili:1576915270": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/channel/UCMYRUtK9rcX5LRg25NRshHw",
+        "https://www.youtube.com/channel/UCm7YoI31-M-m9Bbyw6H8eYg",
+        "https://www.youtube.com/channel/UCnFvVB5ZtvpP6Rk_jEPoGrA",
+        "https://www.youtube.com/channel/UCL-4GcEAL0eigcVBpsJI7lw",
+        "https://img.youtube.com/vi/xuCQFhPanr4/hqdefault.jpg",
+        "https://www.youtube.com/watch?v=nRA80H4LzMc",
+        "https://www.youtube.com/live/glb9o8C-51I?utm_medium=organic&utm_source=yandexsmartcamera",
+        "https://img.youtube.com/vi/1lOSktJweHc/hqdefault.jpg"
+      ],
+      "ts": "2026-12-26"
+    },
+    "bilibili:306979414": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/watch?v=DpemaD6z0Ac",
+        "https://www.youtube.com/watch?v=SYE2ABRLv1s",
+        "https://www.youtube.com/watch?v=dXqLzc_2Dy8",
+        "https://www.youtube.com/channel/UCjP75idCySXGN-4Ygv6Tstw",
+        "https://www.youtube.com/channel/UCydQ29uc03FfGXqlt_ugT8Q",
+        "https://www.youtube.com/channel/UC0-1rWpy5-M5vs3UHG_yVPQ",
+        "https://www.youtube.com/channel/UCR7itepNkIN3u9aEqqgjqDA",
+        "https://www.youtube.com/@RestorationLab_Official",
+        "https://www.youtube.com/@MasterRestorationHQ",
+        "https://img.youtube.com/vi/Lrteudoy50U/hqdefault.jpg"
+      ],
+      "ts": "2026-12-26"
+    },
+    "bilibili:1042383998": {
+      "status": "REJECTED_FILTER",
+      "reason": "excluded genre/compilation/gaming/recap keyword",
+      "ts": "2026-12-26"
+    },
+    "bilibili:603152551": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://img.youtube.com/vi/N0ZYgn0Nzn0/maxresdefault.jpg",
+        "https://img.youtube.com/vi/N0ZYgn0Nzn0/hqdefault.jpg",
+        "https://www.youtube.com/watch?v=xb4evtwZHiE",
+        "https://www.youtube.com/watch?v=6SadI530H8I",
+        "https://www.youtube.com/watch?v=6NC7WZUDjdI",
+        "https://www.youtube.com/watch?v=2mKvCZ4LoAU",
+        "https://www.youtube.com/watch?v=DRTYjpuosQc"
+      ],
+      "ts": "2026-12-26"
+    },
+    "bilibili:50063223": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/channel/UC7RL3bksyvu7rH7T6KFFkjw",
+        "https://www.youtube.com/@刘传玺-o8q",
+        "https://www.facebook.com/chasonlimauto/videos/走evo的路让他无路可走/646000295833370/",
+        "https://www.youtube.com/watch?v=fdp4LotVoGM",
+        "https://www.youtube.com/watch?v=cT_6ynDAN-E",
+        "https://www.youtube.com/watch?v=bXQltaCfKIU"
+      ],
+      "ts": "2026-12-26"
+    },
+    "bilibili:11336264": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/channel/UC9v3JGut2Z1PxrXEpGzgEAA",
+        "https://www.youtube.com/channel/UCkoVoVePEYdgJpGMVPkSm6w",
+        "https://www.youtube.com/channel/UCH9s1DJh7lnPGbGfBETRvxA",
+        "https://www.youtube.com/@testvglobal",
+        "https://www.youtube.com/@TESTV-HHISLAND/videos",
+        "https://yandex.com/images/search?cbir_id=216221%2FhVrH3u_0USqoHF2PIWwwOg9370&search_client=unknown&pos=16&rpt=imageview&img_url=https%3A%2F%2Fimg.youtube.com%2Fvi%2FvNRl-STFcR8%2Fmaxresdefault.jpg&lr=21464&cbir_page=similar&url=https%3A%2F%2Favatars.mds.yandex.net%2Fget-images-cbir%2F216221%2FhVrH3u_0USqoHF2PIWwwOg9370%2Forig"
+      ],
+      "ts": "2026-12-26"
     }
   }
 }
