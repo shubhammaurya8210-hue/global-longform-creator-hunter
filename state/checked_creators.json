@@ -721,6 +721,67 @@
       "status": "REJECTED_FILTER",
       "reason": "excluded genre/compilation/gaming/recap keyword",
       "ts": "2026-12-26"
+    },
+    "bilibili:1830236178": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/channel/UCYyGe-VXvGt_5DScq84IldA",
+        "https://www.youtube.com/@DingKingGarage",
+        "https://www.youtube.com/watch?v=9PRgTEjIfHs",
+        "https://www.youtube.com/watch?v=0M7WYpLoX8Q",
+        "https://www.youtube.com/watch?v=pENLlSeguI8",
+        "https://www.youtube.com/watch?v=ffqB1SxZ2ks",
+        "https://www.youtube.com/watch?v=ZqkShSs99Ps&app=desktop",
+        "https://www.youtube.com/watch?v=KTWGfcwcJs0",
+        "https://www.youtube.com/watch?app=desktop&v=jnBLZWlX_kA",
+        "https://www.youtube.com/watch?v=W3IbrzaXqbE",
+        "https://www.youtube.com/watch?v=GwqJzyJMURU",
+        "https://www.youtube.com/watch?v=4ZGuif6atI4",
+        "https://www.youtube.com/watch?v=T6rbvmyvOJY",
+        "https://www.youtube.com/watch?v=vcm4aMldmXg"
+      ],
+      "ts": "2026-12-26"
+    },
+    "bilibili:553624778": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-26"
+    },
+    "bilibili:456869112": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-26"
+    },
+    "bilibili:3493267622594954": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-26"
+    },
+    "bilibili:308893894": {
+      "status": "REJECTED_FILTER",
+      "reason": "excluded genre/compilation/gaming/recap keyword",
+      "ts": "2026-12-26"
+    },
+    "bilibili:301889823": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/watch?v=tIfkDgjmvAc",
+        "https://www.youtube.com/watch?v=obfwwYPPX6o",
+        "https://www.youtube.com/watch?v=Gu8NEOikIwA",
+        "https://www.youtube.com/watch?v=xM-SL-cR0cQ",
+        "https://img.youtube.com/vi/xM-SL-cR0cQ/maxresdefault.jpg",
+        "https://www.youtube.com/watch?v=p5_hnlpTuJQ",
+        "https://www.youtube.com/watch?v=FCV3rbJbEBg",
+        "https://www.youtube.com/watch?v=YNFrs-UCNpQ",
+        "https://www.youtube.com/watch?v=2haQmNNo8EI",
+        "https://www.youtube.com/watch?v=1N0KL0j3FXE",
+        "https://www.youtube.com/watch?v=eZW_l-Sfhoo",
+        "https://www.youtube.com/watch?v=XTm1QKuml8E",
+        "https://yandex.com/images/search?cbir_id=2058406%2FI0XxcnFfq2nKxIBVrRpYjQ492&search_client=unknown&pos=1&rpt=imageview&img_url=https%3A%2F%2Fimg.youtube.com%2Fvi%2FxM-SL-cR0cQ%2Fmaxresdefault.jpg&lr=21414&cbir_page=similar&url=https%3A%2F%2Favatars.mds.yandex.net%2Fget-images-cbir%2F2058406%2FI0XxcnFfq2nKxIBVrRpYjQ492%2Forig",
+        "https://www.youtube.com/watch?v=koyEZNdVglg",
+        "https://www.youtube.com/watch?v=dAE1_re5wCs&feature=youtu.be"
+      ],
+      "ts": "2026-12-26"
     }
   }
 }
