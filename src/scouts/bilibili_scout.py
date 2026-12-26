@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 import random
 import re
 import subprocess
@@ -253,15 +254,31 @@ def fetch_creator_videos_3layer(mid: str, hdr: dict[str, str], kv: dict[str, str
     return vids
 
 
+def _passes_quick_stats(vids: list[dict[str, Any]], min_dur: int, min_u30: int, min_views: int) -> bool:
+    if len(vids) < 5:
+        return False
+    last5 = vids[:5]
+    if sum(1 for v in last5 if int(v.get("duration_sec") or 0) >= min_dur) < 4:
+        return False
+    cutoff_30d = int(time.time()) - 30 * 86400
+    if sum(1 for v in vids if int(v.get("created_ts") or 0) >= cutoff_30d) < min_u30:
+        return False
+    if sum(int(v.get("views") or 0) for v in last5) / 5.0 < min_views:
+        return False
+    return True
+
+
 def scout_bilibili_creators(
     cookies_txt: str,
     checked_keys: set[str],
     cursor_idx: int = 0,
     keywords_per_run: int = 3,
-    max_candidates: int = 16,
+    max_candidates: int = 10,
     min_duration_sec: int = 120,
 ) -> tuple[list[dict[str, Any]], int]:
-    """Scout active, high-view native Chinese long-form Bilibili creators (including 2-10m sweet spot)."""
+    """Scout active 15k+ avg-view native Chinese long-form Bilibili creators without wasting slots on low-view channels."""
+    min_u30 = int(os.environ.get("MIN_UPLOADS_LAST_30D", "5"))
+    min_views = int(os.environ.get("MIN_AVG_VIEWS", "15000"))
     ck_hdr, kv, pw_cookies = parse_cookies(cookies_txt)
     hdr = {"User-Agent": UA, "Referer": "https://search.bilibili.com/"}
     if ck_hdr:
@@ -277,7 +294,6 @@ def scout_bilibili_creators(
                 try:
                     r = requests.get(
                         "https://api.bilibili.com/x/web-interface/search/type",
-                        # duration=0 covers ALL lengths so 2-10m creators aren't missed
                         params={"search_type": "video", "keyword": kw, "order": order, "duration": 0, "page": page},
                         headers=hdr,
                         timeout=15,
@@ -295,7 +311,7 @@ def scout_bilibili_creators(
                         dur = _parse_dur(item.get("duration") or "0:0")
                         play = _parse_stat(item.get("play"))
                         pub = int(item.get("pubdate") or 0)
-                        if not mid or f"bilibili:{mid}" in checked_keys or dur < min_duration_sec:
+                        if not mid or f"bilibili:{mid}" in checked_keys or dur < min_duration_sec or play < 8000:
                             continue
                         if EXCLUDED_CONTENT_RE.search(title) or not _has_chinese(title):
                             continue
@@ -311,22 +327,19 @@ def scout_bilibili_creators(
                             }
                 except Exception as exc:
                     print(f"[warn] [bilibili] search error ({kw}): {exc}", flush=True)
-                time.sleep(random.uniform(5.0, 8.5))
+                time.sleep(random.uniform(4.5, 7.5))
 
-    # Prioritize creators with recent (<45d) uploads and high play counts
-    sorted_seeds = sorted(
-        seed_mids.values(),
-        key=lambda x: (x["is_recent"], x["seed_play"]),
-        reverse=True,
-    )
+    sorted_seeds = sorted(seed_mids.values(), key=lambda x: (x["is_recent"], x["seed_play"]), reverse=True)
     candidates: list[dict[str, Any]] = []
-    for meta in sorted_seeds[: max_candidates * 2]:
+    pre_skipped = 0
+    for meta in sorted_seeds[:48]:
         if len(candidates) >= max_candidates:
             break
         mid = meta["mid"]
         vids = fetch_creator_videos_3layer(mid, hdr, kv, pw_cookies)
-        if len(vids) < 5:
-            time.sleep(random.uniform(4.0, 7.0))
+        if not _passes_quick_stats(vids, min_duration_sec, min_u30, min_views):
+            pre_skipped += 1
+            time.sleep(random.uniform(2.5, 4.2))
             continue
         prof = _fetch_creator_profile_info(mid, hdr)
         name = prof["name"] or meta["name"]
@@ -347,8 +360,8 @@ def scout_bilibili_creators(
                 "videos": vids[:10],
             }
         )
-        time.sleep(random.uniform(4.5, 7.5))
+        time.sleep(random.uniform(4.0, 6.5))
 
     next_cursor = (cursor_idx + keywords_per_run) % n_kw
-    print(f"[bilibili_scout] Returning {len(candidates)} native creators (next_cursor={next_cursor}).", flush=True)
+    print(f"[bilibili_scout] Returning {len(candidates)} qualified creators (pre_skipped={pre_skipped}, next_cursor={next_cursor}).", flush=True)
     return candidates, next_cursor
