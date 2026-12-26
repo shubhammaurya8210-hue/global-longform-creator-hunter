@@ -1,0 +1,90 @@
+name: Global Long-Form Creator Hunter (3-Hour Cloud Run)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */3 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: global-creator-hunter
+  cancel-in-progress: false
+
+jobs:
+  hunt-creators:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install system ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg unzip
+
+      - name: Install BBDown Linux x64 binary (Bilibili fallback stream)
+        run: |
+          curl -fL "https://github.com/nilaoda/BBDown/releases/download/1.6.3/BBDown_1.6.3_20240814_linux-x64.zip" -o /tmp/bbdown.zip
+          unzip -o /tmp/bbdown.zip -d /tmp/bbdown_bin
+          chmod +x /tmp/bbdown_bin/BBDown
+          sudo mv /tmp/bbdown_bin/BBDown /usr/local/bin/BBDown
+          rm -rf /tmp/bbdown.zip /tmp/bbdown_bin
+
+      - name: Install Python dependencies & Playwright Chromium
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          playwright install chromium
+          playwright install-deps chromium
+
+      - name: Run Multi-Platform Creator Scout + 8-Layer Verifier -> Telegram
+        env:
+          HUNTER_TELEGRAM_BOT_TOKEN: ${{ secrets.HUNTER_TELEGRAM_BOT_TOKEN }}
+          HUNTER_TELEGRAM_CHAT_ID: ${{ secrets.HUNTER_TELEGRAM_CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BILIBILI_COOKIES_TXT: ${{ secrets.BILIBILI_COOKIES_TXT }}
+          MAX_DAILY_ALERTS: ${{ vars.MAX_DAILY_ALERTS || '12' }}
+          MAX_PER_RUN: ${{ vars.MAX_PER_RUN || '2' }}
+          MIN_DURATION_SEC: ${{ vars.MIN_DURATION_SEC || '120' }}
+          MIN_UPLOADS_LAST_30D: ${{ vars.MIN_UPLOADS_LAST_30D || '5' }}
+          MIN_AVG_VIEWS: ${{ vars.MIN_AVG_VIEWS || '15000' }}
+        run: |
+          python -u -m src.main
+
+      - name: Monthly keep-alive check (prevents 60-day cron pause)
+        if: ${{ !cancelled() }}
+        run: |
+          last_ts=$(git log -1 --format=%ct)
+          now_ts=$(date +%s)
+          age_days=$(( (now_ts - last_ts) / 86400 ))
+          if [ "$age_days" -ge 45 ] && [ -z "$(git status --porcelain state/)" ]; then
+            date -u +"%Y-%m-%dT%H:%M:%SZ" > .keepalive
+          fi
+
+      - name: Commit and push updated state
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -n "$(git status --porcelain state/ .keepalive)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add state/
+            if [ -f .keepalive ]; then
+              git add .keepalive
+            fi
+            git commit -m "Update hunter state (checked_creators, daily_quota, cursor) [skip ci]"
+            git pull --rebase --autostash origin main
+            git push
+          else
+            echo "No state changes to commit"
+          fi
