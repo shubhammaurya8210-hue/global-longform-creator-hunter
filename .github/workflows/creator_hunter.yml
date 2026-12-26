@@ -54,6 +54,7 @@ jobs:
           HUNTER_TELEGRAM_CHAT_ID: ${{ secrets.HUNTER_TELEGRAM_CHAT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           BILIBILI_COOKIES_TXT: ${{ secrets.BILIBILI_COOKIES_TXT }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
           MAX_DAILY_ALERTS: ${{ vars.MAX_DAILY_ALERTS || '12' }}
           MAX_PER_RUN: ${{ vars.MAX_PER_RUN || '2' }}
           MIN_DURATION_SEC: ${{ vars.MIN_DURATION_SEC || '120' }}
