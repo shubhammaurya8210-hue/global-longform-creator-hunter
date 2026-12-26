@@ -668,6 +668,59 @@
       "status": "REJECTED_FILTER",
       "reason": "excluded genre/compilation/gaming/recap keyword",
       "ts": "2026-12-26"
+    },
+    "bilibili:471303350": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/channel/UCAcum7VtjCjEUpWyt6tms0Q",
+        "https://www.youtube.com/@cherry_official",
+        "https://www.youtube.com/channel/UCw7kbAvuxn0ZMwRfQqZmVEQ",
+        "https://www.facebook.com/reel/834507225509716/",
+        "https://www.facebook.com/public/大狸子切切里-switch-下載/",
+        "https://www.facebook.com/moemaxter/videos/662068198763030/",
+        "https://www.youtube.com/watch?v=sZRq6BnVU7s",
+        "https://www.youtube.com/post/UgkxV6kCEKIz8pFK3t_ClwHKCVY3xnPhJUrj?utm_medium=organic&utm_source=yandexsmartcamera",
+        "https://www.youtube.com/watch?v=FDvnDJhQz1M",
+        "https://www.youtube.com/watch?v=hRK45eKXXXE",
+        "https://www.youtube.com/watch?v=vToIuI0FQOM%26pp%3DygULI-aDoeaQnnDlnJY%253D",
+        "https://www.youtube.com/watch?v=w6nkIxnc1bE",
+        "https://www.youtube.com/watch?app=desktop&v=yOMGbj-SLZ0",
+        "https://www.youtube.com/watch?v=OjnH5Ei5g_Y",
+        "https://galaxy.ai/_next/image?url=https%3A%2F%2Fimg.youtube.com%2Fvi%2FjPuxmmVKxTs%2Fmaxresdefault.jpg&w=1080&q=75",
+        "https://yandex.com/images/search?cbir_id=1971455%2FS7s3To_mCbaz0ycAfNOhGw6195&search_client=unknown&pos=7&rpt=imageview&img_url=https%3A%2F%2Fgalaxy.ai%2F_next%2Fimage%3Furl%3Dhttps%253A%252F%252Fimg.youtube.com%252Fvi%252FjPuxmmVKxTs%252Fmaxresdefault.jpg%26w%3D1080%26q%3D75&lr=21206&cbir_page=similar&url=https%3A%2F%2Favatars.mds.yandex.net%2Fget-images-cbir%2F1971455%2FS7s3To_mCbaz0ycAfNOhGw6195%2Forig",
+        "https://www.youtube.com/watch?app=desktop&v=-clf0yd7Eqw",
+        "https://www.youtube.com/live/KSszQs0tYjk?utm_medium=organic&utm_source=yandexsmartcamera"
+      ],
+      "ts": "2026-12-26"
+    },
+    "bilibili:346098914": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/channel/UCoAkdIDwjq-22J_wISqGipw",
+        "https://www.youtube.com/@mihkmovie2807?utm_medium=organic&utm_source=yandexsmartcamera",
+        "https://www.youtube.com/channel/UCl1YgVeivpECfnpYrdJXC1A?utm_medium=organic&utm_source=yandexsmartcamera",
+        "https://www.youtube.com/watch?v=g5tMU-paogc",
+        "https://www.youtube.com/watch?v=BTQqmcr_WZk",
+        "https://www.youtube.com/watch?v=0IPaQZ9senA",
+        "https://www.youtube.com/watch?v=KJpFZcTKMpc",
+        "https://www.youtube.com/watch?v=BMKWobbzhdk",
+        "https://www.youtube.com/watch?v=OG06WjLgnEw",
+        "https://www.youtube.com/watch?v=Fu1PAp1IiKQ",
+        "https://www.youtube.com/watch?v=CiocilIY5Ho",
+        "https://www.youtube.com/watch?v=_Svw3kuVWZA",
+        "https://www.youtube.com/watch?v=NbOJrGu1G2M"
+      ],
+      "ts": "2026-12-26"
+    },
+    "bilibili:3494350591887746": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-26"
+    },
+    "bilibili:138780964": {
+      "status": "REJECTED_FILTER",
+      "reason": "excluded genre/compilation/gaming/recap keyword",
+      "ts": "2026-12-26"
     }
   }
 }
