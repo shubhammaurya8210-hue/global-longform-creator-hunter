@@ -70,7 +70,6 @@ def _layer1_bio_audit(creator: dict[str, Any]) -> tuple[list[dict[str, Any]], bo
         candidates.append({"source": "Layer 1 (Bio/Desc URL)", "url": u, "title": creator["name"]})
 
     if BIO_HANDLE_RE.search(joined) and not candidates:
-        # Hint present in bio/desc; later layers will hunt exact channel
         print(f"  [L1] Bio/desc mentions overseas platform keyword for {creator['name']}", flush=True)
     return candidates, vip_claim
 
@@ -95,7 +94,6 @@ def _generate_name_variants(creator: dict[str, Any], audit: dict[str, Any], gemi
         res = call_gemini([{"text": prompt}], gemini_key, temperature=0.2, json_mode=True)
         if isinstance(res, dict) and isinstance(res.get("aliases"), list):
             variants.extend([str(x).strip() for x in res["aliases"] if str(x).strip()])
-    # Deduplicate preserving order
     uniq: list[str] = []
     seen: set[str] = set()
     for v in variants:
@@ -112,7 +110,7 @@ def _ytsearch(query: str, max_items: int = 8) -> list[dict[str, Any]]:
             [sys.executable, "-m", "yt_dlp", "--flat-playlist", "--dump-single-json", "--no-warnings", f"ytsearch{max_items}:{query}"],
             capture_output=True,
             text=True,
-            timeout=25,
+            timeout=20,
         )
         if proc.returncode != 0 or not proc.stdout.strip():
             return []
@@ -156,7 +154,6 @@ def _layer2_3_text_search(creator: dict[str, Any], audit: dict[str, Any], gemini
     found: list[dict[str, Any]] = []
     seen_u: set[str] = set()
 
-    # Layer 2: Multi-language alias search on YT & FB
     for al in aliases[:4]:
         for e in _ytsearch(al, max_items=6):
             if e["url"] not in seen_u:
@@ -167,19 +164,19 @@ def _layer2_3_text_search(creator: dict[str, Any], audit: dict[str, Any], gemini
                 if h["url"] not in seen_u:
                     seen_u.add(h["url"])
                     found.append({"source": f"Layer 2 (Web {site}: {al})", **h})
-        time.sleep(0.7)
+        time.sleep(0.6)
 
-    # Layer 3: Video title cross-search (native + English)
     for t in [*native_titles[:2], *en_titles[:2]]:
         for e in _ytsearch(t, max_items=5):
             if e["url"] not in seen_u:
                 seen_u.add(e["url"])
-                found.append({"source": f"Layer 3 (Title YT)", **e})
-        for h in _ddg_social_search(f'site:facebook.com "{t[:70]}"'):
-            if h["url"] not in seen_u:
-                seen_u.add(h["url"])
-                found.append({"source": "Layer 3 (Title FB)", **h})
-        time.sleep(0.7)
+                found.append({"source": "Layer 3 (Title YT)", **e})
+        for site in ("youtube.com", "facebook.com"):
+            for h in _ddg_social_search(f'site:{site} "{t[:70]}"'):
+                if h["url"] not in seen_u:
+                    seen_u.add(h["url"])
+                    found.append({"source": f"Layer 3 (Title {site})", **h})
+        time.sleep(0.6)
 
     return found
 
@@ -270,7 +267,6 @@ def _extract_mid_frames(creator: dict[str, Any], top_vid: dict[str, Any], out_di
     vid_url = top_vid["url"]
     dur = max(15, int(top_vid.get("duration_sec") or 120))
 
-    # Fast zero-bloat HTML5 range seek for Bilibili
     if creator["platform"] == "bilibili":
         ck_hdr, _, _ = parse_cookies(cookies_txt)
         hdr = {"User-Agent": UA, "Referer": vid_url}
@@ -304,7 +300,6 @@ def _extract_mid_frames(creator: dict[str, Any], top_vid: dict[str, Any], out_di
         except Exception:
             pass
 
-    # Fallback: BBDown (Bilibili) or yt-dlp 360p stream inside /tmp/ (deleted immediately)
     tmp_vid = out_dir / "tmp_vid.mp4"
     try:
         if creator["platform"] == "bilibili" and shutil.which("BBDown"):
@@ -341,41 +336,80 @@ def _extract_mid_frames(creator: dict[str, Any], top_vid: dict[str, Any], out_di
     return frames
 
 
-# ---------------- LAYER 7 & 8: Gemini Vision Identity Compare + Active/Abandoned Check ----------------
+# ---------------- LAYER 7 & 8: Azure-Safe YouTube oEmbed + Feeds + Gemini Vision ----------------
 def _fetch_yt_fb_metadata(url: str) -> dict[str, Any]:
-    """Fetch candidate YouTube/Facebook video thumbnail & uploader recency."""
+    """Fetch candidate YouTube/Facebook metadata using Azure-IP-safe oEmbed first, yt-dlp fallback."""
     info: dict[str, Any] = {"url": url, "title": "", "channel": "", "channel_url": "", "thumb": "", "latest_upload_ts": 0}
     yt_match = re.search(r"(?:v=|youtu\.be/|shorts/|live/)([A-Za-z0-9_-]{11})", url)
     if yt_match:
         vid_id = yt_match.group(1)
-        info["thumb"] = f"https://img.ytimg.com/vi/{vid_id}/hqdefault.jpg"
-    try:
-        proc = subprocess.run(
-            [sys.executable, "-m", "yt_dlp", "--dump-single-json", "--no-warnings", "--playlist-end", "1", url],
-            capture_output=True,
-            text=True,
-            timeout=25,
-        )
-        if proc.returncode == 0 and proc.stdout.strip():
-            d = json.loads(proc.stdout)
-            if d.get("entries"):
-                d = d["entries"][0]
-            info["title"] = str(d.get("title") or "")
-            info["channel"] = str(d.get("channel") or d.get("uploader") or "")
-            info["channel_url"] = str(d.get("channel_url") or d.get("uploader_url") or url)
-            info["thumb"] = str(d.get("thumbnail") or info["thumb"])
-            ud = str(d.get("upload_date") or "")
-            if len(ud) == 8 and ud.isdigit():
-                info["latest_upload_ts"] = int(datetime.strptime(ud, "%Y%m%d").replace(tzinfo=timezone.utc).timestamp())
-    except Exception:
-        pass
+        clean_yt = f"https://www.youtube.com/watch?v={vid_id}"
+        info["thumb"] = f"https://i.ytimg.com/vi/{vid_id}/hqdefault.jpg"
+        try:
+            oe = requests.get("https://www.youtube.com/oembed", params={"url": clean_yt, "format": "json"}, timeout=10)
+            if oe.status_code == 200:
+                od = oe.json()
+                info["title"] = str(od.get("title") or "")
+                info["channel"] = str(od.get("author_name") or "")
+                info["channel_url"] = str(od.get("author_url") or "")
+                info["thumb"] = str(od.get("thumbnail_url") or info["thumb"])
+        except Exception:
+            pass
+
+    if not info["title"]:
+        try:
+            proc = subprocess.run(
+                [sys.executable, "-m", "yt_dlp", "--dump-single-json", "--no-warnings", "--playlist-end", "1", url],
+                capture_output=True,
+                text=True,
+                timeout=20,
+            )
+            if proc.returncode == 0 and proc.stdout.strip():
+                d = json.loads(proc.stdout)
+                if d.get("entries"):
+                    d = d["entries"][0]
+                info["title"] = str(d.get("title") or "")
+                info["channel"] = str(d.get("channel") or d.get("uploader") or "")
+                info["channel_url"] = str(d.get("channel_url") or d.get("uploader_url") or url)
+                info["thumb"] = str(d.get("thumbnail") or info["thumb"])
+                ud = str(d.get("upload_date") or "")
+                if len(ud) == 8 and ud.isdigit():
+                    info["latest_upload_ts"] = int(datetime.strptime(ud, "%Y%m%d").replace(tzinfo=timezone.utc).timestamp())
+        except Exception:
+            pass
     return info
 
 
 def _check_channel_last_upload_ts(channel_url: str) -> int:
-    """Layer 8: Fetch channel's latest upload timestamp to distinguish Active (<90d) vs Abandoned (>=120d)."""
+    """Layer 8: Check YouTube XML feed (Azure-IP safe) -> yt-dlp fallback for channel recency."""
     if not channel_url:
         return 0
+
+    if "youtube.com" in channel_url.lower():
+        try:
+            cid_m = re.search(r"/channel/(UC[A-Za-z0-9_-]{20,})", channel_url)
+            cid = cid_m.group(1) if cid_m else None
+            if not cid:
+                r = requests.get(channel_url, headers={"User-Agent": UA}, timeout=12)
+                m = re.search(r'"channelId"\s*:\s*"(UC[A-Za-z0-9_-]{20,})"', r.text) or re.search(r'channel/(UC[A-Za-z0-9_-]{20,})', r.text)
+                if m:
+                    cid = m.group(1)
+            if cid:
+                feed = requests.get(f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}", timeout=12)
+                if feed.status_code == 200:
+                    pubs = re.findall(r"<published>([^<]+)</published>", feed.text)
+                    # Skip first <published> (channel created date), read video entries [1:]
+                    best_ts = 0
+                    for p in pubs[1:]:
+                        try:
+                            best_ts = max(best_ts, int(datetime.fromisoformat(p).timestamp()))
+                        except Exception:
+                            pass
+                    if best_ts > 0:
+                        return best_ts
+        except Exception:
+            pass
+
     target = channel_url.rstrip("/")
     if "youtube.com/" in target and not target.endswith(("/videos", "/shorts", "/streams")):
         target += "/videos"
@@ -384,7 +418,7 @@ def _check_channel_last_upload_ts(channel_url: str) -> int:
             [sys.executable, "-m", "yt_dlp", "--flat-playlist", "--playlist-end", "3", "--dump-single-json", "--no-warnings", target],
             capture_output=True,
             text=True,
-            timeout=30,
+            timeout=25,
         )
         if proc.returncode == 0 and proc.stdout.strip():
             d = json.loads(proc.stdout)
@@ -396,11 +430,6 @@ def _check_channel_last_upload_ts(channel_url: str) -> int:
                 best_ts = max(best_ts, ts)
             if best_ts > 0:
                 return best_ts
-            # Fallback: inspect first video directly
-            first = (d.get("entries") or [{}])[0]
-            if first.get("url") or first.get("webpage_url"):
-                meta = _fetch_yt_fb_metadata(str(first.get("webpage_url") or first.get("url")))
-                return int(meta.get("latest_upload_ts") or 0)
     except Exception:
         pass
     return 0
@@ -414,9 +443,9 @@ def _layer7_gemini_same_creator(
 ) -> tuple[bool, int]:
     """Compare source creator images against candidate YT/FB image side-by-side via Gemini Vision."""
     cand_b64 = _fetch_img_b64(cand_meta.get("thumb") or "")
+    is_visual_hit = any(k in cand_meta.get("source", "") for k in ("Layer 1", "Layer 4", "Layer 5", "Layer 6"))
     if not gemini_key or not cand_b64:
-        # Conservative fallback: if exact visual reverse-image matched, treat as probable same creator unless proven different
-        return ("Layer 4" in cand_meta.get("source", "") or "Layer 5" in cand_meta.get("source", "") or "Layer 6" in cand_meta.get("source", "")), 75
+        return is_visual_hit, 80 if is_visual_hit else 0
 
     parts: list[dict[str, Any]] = [{"inline_data": {"mime_type": "image/jpeg", "data": b}} for b in source_imgs_b64[:3]]
     parts.append({"inline_data": {"mime_type": "image/jpeg", "data": cand_b64}})
@@ -425,11 +454,12 @@ def _layer7_gemini_same_creator(
         f"- Source Name: {creator['name']} ({creator['platform']})\n"
         f"- Source Top Video Title: {creator['videos'][0]['title']}\n\n"
         "The LAST image is a candidate YouTube/Facebook match:\n"
+        f"- Match Origin: {cand_meta.get('source')}\n"
         f"- Candidate Channel: {cand_meta.get('channel')}\n"
         f"- Candidate Video Title: {cand_meta.get('title')}\n"
         f"- Candidate URL: {cand_meta.get('url')}\n\n"
         "Compare face, hands, workshop/kitchen/studio background, props, editing layout, and video subject.\n"
-        "Is the candidate showing the SAME creator / footage (either official channel or a re-upload of their footage), OR a DIFFERENT person/channel?\n"
+        "Is the candidate showing the SAME creator / footage (official mirror or re-upload), OR a DIFFERENT person?\n"
         'Return ONLY JSON: {"verdict": "SAME_CREATOR" or "DIFFERENT_PERSON", "confidence": 0-100}'
     )
     parts.append({"text": prompt})
@@ -438,7 +468,7 @@ def _layer7_gemini_same_creator(
         same = str(res.get("verdict") or "").upper() == "SAME_CREATOR"
         conf = int(res.get("confidence") or 0)
         return (same and conf >= 65), conf
-    return False, 0
+    return is_visual_hit, 70 if is_visual_hit else 0
 
 
 def verify_creator_8layer(
@@ -448,38 +478,31 @@ def verify_creator_8layer(
     gemini_key: str | None,
     cookies_txt: str = "",
 ) -> dict[str, Any]:
-    """Run all 8 verification layers inside /tmp/ and return CLEAN, YT_ABANDONED, or REJECTED_ACTIVE_YT_FB."""
-    # Layer 1
-    candidates, vip_claim = _layer1_bio_audit(creator)
-
-    # Layer 2 & 3
+    """Run all 8 verification layers inside /tmp/ prioritizing visual/bio evidence first in Layer 7."""
+    bio_cands, vip_claim = _layer1_bio_audit(creator)
     text_cands = _layer2_3_text_search(creator, audit, gemini_key)
-    candidates.extend(text_cands)
 
-    # Layer 4, 5, 6 (Playwright Chromium reverse image search in /tmp/)
+    visual_cands: list[dict[str, Any]] = []
     ref = creator["profile_url"]
     with tempfile.TemporaryDirectory(prefix="verify8_") as td:
         wdir = Path(td)
         img_tasks: list[tuple[str, Path]] = []
 
-        # Layer 4: Avatar
         av_path = wdir / "avatar.jpg"
         if _download_img_file(creator.get("avatar_url") or "", av_path, referer=ref):
             img_tasks.append(("Layer 4 (Avatar)", av_path))
 
-        # Layer 5: 2 latest thumbnails + 1 top popular thumbnail
         thumb_vids = list({v["id"]: v for v in [*creator["videos"][:2], stats["top_video"]]}.values())[:3]
         for idx, tv in enumerate(thumb_vids, 1):
             tp = wdir / f"thumb_{idx}.jpg"
             if _download_img_file(tv.get("thumbnail") or "", tp, referer=ref):
                 img_tasks.append((f"Layer 5 (Thumb {idx})", tp))
 
-        # Layer 6: 3 mid-video frames (25%, 50%, 75%)
         mid_frames = _extract_mid_frames(creator, creator["videos"][0], wdir, cookies_txt)
         for fp in mid_frames:
             img_tasks.append((f"Layer 6 ({fp.stem})", fp))
 
-        seen_urls = {c["url"] for c in candidates}
+        seen_urls = {c["url"] for c in [*bio_cands, *text_cands]}
         with sync_playwright() as p:
             b = p.chromium.launch(headless=True, args=["--disable-blink-features=AutomationControlled"])
             ctx = b.new_context(user_agent=UA, locale="en-US", viewport={"width": 1366, "height": 768})
@@ -492,17 +515,23 @@ def verify_creator_8layer(
                 for u in _yandex_reverse_search(ypage, img_p):
                     if u not in seen_urls:
                         seen_urls.add(u)
-                        candidates.append({"source": f"{tag} Yandex", "url": u})
+                        visual_cands.append({"source": f"{tag} Yandex", "url": u})
                 for u in _google_lens_reverse_search(lpage, img_p):
                     if u not in seen_urls:
                         seen_urls.add(u)
-                        candidates.append({"source": f"{tag} Google Lens", "url": u})
-                time.sleep(random.uniform(1.8, 3.2))
+                        visual_cands.append({"source": f"{tag} Google Lens", "url": u})
+                time.sleep(random.uniform(1.4, 2.5))
 
             ctx.close()
             b.close()
 
-    # Layer 7: Gemini Vision Side-by-Side Identity Confirmation on top plausible candidates
+    # CRITICAL: Check ALL visual + bio matches FIRST, followed by up to 8 top text matches!
+    ordered_cands = [*bio_cands, *visual_cands, *text_cands[:8]][:22]
+    print(
+        f"  [8Layer] bio={len(bio_cands)}, visual={len(visual_cands)}, text={len(text_cands)} -> auditing top {len(ordered_cands)} in L7",
+        flush=True,
+    )
+
     source_b64s: list[str] = []
     for url in [creator.get("avatar_url") or "", *[v.get("thumbnail") or "" for v in creator["videos"][:2]]]:
         b64 = _fetch_img_b64(url, referer=ref)
@@ -510,7 +539,7 @@ def verify_creator_8layer(
             source_b64s.append(b64)
 
     confirmed_same: list[dict[str, Any]] = []
-    for cand in candidates[:12]:
+    for cand in ordered_cands:
         meta = _fetch_yt_fb_metadata(cand["url"])
         meta["source"] = cand.get("source", "")
         if not meta.get("title"):
@@ -529,14 +558,13 @@ def verify_creator_8layer(
             "matched_urls": [],
         }
 
-    # Layer 8: Active (<90d) vs Abandoned (>=120d) YouTube/Facebook Check
+    # Layer 8: Active (<90d) vs Abandoned (>=120d) YouTube/Facebook Channel Check
     now_ts = int(datetime.now(timezone.utc).timestamp())
     abandoned_candidates: list[dict[str, Any]] = []
     for m in confirmed_same:
         ch_url = m.get("channel_url") or m["url"]
         last_ts = max(int(m.get("latest_upload_ts") or 0), _check_channel_last_upload_ts(ch_url))
         if last_ts == 0:
-            # Unknown recency -> conservatively treat as active to avoid false clean
             return {
                 "status": "REJECTED_ACTIVE_YT_FB",
                 "vip_no_overseas_claim": vip_claim,
