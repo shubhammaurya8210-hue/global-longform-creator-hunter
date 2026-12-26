@@ -26,12 +26,12 @@ def send_creator_alert(
     verdict: dict[str, Any],
     final_score: int,
 ) -> bool:
-    """Send rich photo card + 8-layer proof report to @crrator_hunter_82_bot."""
+    """Send rich photo card + honest 8-layer proof report to @crrator_hunter_82_bot."""
     if not bot_token or not chat_id:
         raise RuntimeError("Missing HUNTER_TELEGRAM_BOT_TOKEN or HUNTER_TELEGRAM_CHAT_ID")
 
     if verdict["status"] == "YT_ABANDONED":
-        badge = f"🟡 <b>YT ABANDONED — Last YT: {verdict.get('abandoned_label', '4+ months ago')}</b>"
+        badge = f"🟡 <b>YT ABANDONED — Last YT: {verdict.get('abandoned_label', '6+ months ago')}</b>"
     else:
         badge = "🟢 <b>100% CLEAN — NO YT/FB</b>"
 
@@ -40,6 +40,14 @@ def send_creator_alert(
     niche = html.escape(str(audit.get("niche_english") or creator["niche"]))
     reason = html.escape(str(audit.get("usa_viral_reason") or "High visual retention."))
     prof_url = html.escape(str(creator["profile_url"]))
+
+    st = verdict.get("audit_stats") or {}
+    lens_str = "⚠️ CAPTCHA on Azure IP" if st.get("lens_blocked") else f"✅ ({st.get('lens_hits', 0)} hits)"
+    proof_line = (
+        f"Bio ✅ | YT Live &amp; Bing/Yahoo ({st.get('yt_bing_hits', 0)} hits) ✅ | "
+        f"Yandex Sites+Similar ({st.get('yandex_hits', 0)} hits) ✅ | "
+        f"Google Lens {lens_str} | L7 Audited {st.get('audited_l7', 0)} matches ✅"
+    )
 
     lines = [
         badge,
@@ -52,7 +60,7 @@ def send_creator_alert(
         f"<i>{reason}</i>",
         "",
         "<b>8-Layer Audit Proof:</b>",
-        "Bio ✅ | Multi-Name ✅ | Titles ✅ | Google Lens (DP + 3 Thumbs + 3 Mid-Frames) ✅ | Yandex ✅ | Gemini Vision ✅",
+        proof_line,
     ]
     if verdict["status"] == "YT_ABANDONED" and verdict.get("abandoned_url"):
         lines.append(f"<b>Abandoned Channel:</b> {html.escape(verdict['abandoned_url'])}")
@@ -62,7 +70,6 @@ def send_creator_alert(
     caption = "\n".join(lines)[:1024]
     thumb_url = stats["top_video"].get("thumbnail") or creator.get("avatar_url") or ""
 
-    # Try sendPhoto with downloaded thumbnail bytes first (most reliable for Bilibili/Rutube/Niconico hotlink headers)
     if thumb_url:
         try:
             img_resp = requests.get(
