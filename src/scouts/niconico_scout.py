@@ -9,7 +9,7 @@ from bs4 import BeautifulSoup
 
 from ..keywords_pool import EXCLUDED_CONTENT_RE, NICONICO_KEYWORDS
 
-UA = "GlobalLongformCreatorHunter/1.0 (+https://github.com)"
+UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
 SNAP_URL = "https://snapshot.search.nicovideo.jp/api/v2/snapshot/video/contents/search"
 
 
@@ -50,35 +50,33 @@ def _fetch_nico_thumbinfo(sm_id: str) -> dict[str, str]:
 def _fetch_nico_user_videos(uid: str) -> list[dict[str, Any]]:
     try:
         r = requests.get(
-            SNAP_URL,
-            params={
-                "q": "",
-                "targets": "title",
-                "fields": "contentId,title,description,userId,viewCounter,lengthSeconds,startTime,thumbnailUrl",
-                "filters[userId][0]": uid,
-                "_sort": "-startTime",
-                "_limit": 12,
-            },
-            headers={"User-Agent": UA},
+            f"https://nvapi.nicovideo.jp/v3/users/{uid}/videos",
+            params={"sortKey": "registeredAt", "sortOrder": "desc", "pageSize": 12, "page": 1},
+            headers={"User-Agent": UA, "X-Frontend-Id": "6", "X-Frontend-Version": "0"},
             timeout=15,
         )
         if r.status_code != 200:
             return []
+        items = ((r.json().get("data") or {}).get("items")) or []
         out: list[dict[str, Any]] = []
-        for v in r.json().get("data") or []:
-            cid = str(v.get("contentId") or "").strip()
+        for it in items:
+            v = it.get("essential") or it
+            cid = str(v.get("id") or "").strip()
             if not cid:
                 continue
+            th = v.get("thumbnail") or {}
+            thumb = str(th.get("largeUrl") or th.get("middleUrl") or th.get("url") or "").strip()
+            cnt = v.get("count") or {}
             out.append(
                 {
                     "id": cid,
                     "title": str(v.get("title") or "").strip(),
-                    "description": str(v.get("description") or "").strip(),
+                    "description": str(v.get("shortDescription") or "").strip(),
                     "url": f"https://www.nicovideo.jp/watch/{cid}",
-                    "thumbnail": str(v.get("thumbnailUrl") or "").strip(),
-                    "duration_sec": int(v.get("lengthSeconds") or 0),
-                    "views": int(v.get("viewCounter") or 0),
-                    "created_ts": _parse_iso_ts(str(v.get("startTime") or "")),
+                    "thumbnail": thumb,
+                    "duration_sec": int(v.get("duration") or 0),
+                    "views": int(cnt.get("view") or 0),
+                    "created_ts": _parse_iso_ts(str(v.get("registeredAt") or "")),
                 }
             )
         out.sort(key=lambda x: x["created_ts"], reverse=True)
@@ -91,16 +89,16 @@ def scout_niconico_creators(
     checked_keys: set[str],
     cursor_idx: int = 0,
     keywords_per_run: int = 2,
-    max_candidates: int = 10,
+    max_candidates: int = 12,
     min_duration_sec: int = 120,
 ) -> tuple[list[dict[str, Any]], int]:
-    """Scout native Japanese long-form Niconico creators via Snapshot Search v2."""
-    seed_uids: dict[str, dict[str, str]] = {}
+    """Scout native Japanese long-form Niconico creators via Snapshot v2 + nvapi user videos."""
+    seed_uids: dict[str, dict[str, Any]] = {}
     n_kw = len(NICONICO_KEYWORDS)
 
     for step in range(keywords_per_run):
         kw, niche = NICONICO_KEYWORDS[(cursor_idx + step) % n_kw]
-        for sort_key in ("-startTime", "-viewCounter"):
+        for sort_key in ("-viewCounter", "-startTime"):
             try:
                 r = requests.get(
                     SNAP_URL,
@@ -112,7 +110,7 @@ def scout_niconico_creators(
                         "_sort": sort_key,
                         "_limit": 25,
                     },
-                    headers={"User-Agent": UA},
+                    headers={"User-Agent": "GlobalCreatorHunter/1.0"},
                     timeout=15,
                 )
                 if r.status_code != 200:
@@ -121,20 +119,23 @@ def scout_niconico_creators(
                     uid = str(v.get("userId") or "").strip()
                     title = str(v.get("title") or "").strip()
                     cid = str(v.get("contentId") or "").strip()
+                    views = int(v.get("viewCounter") or 0)
                     if not uid or not cid or f"niconico:{uid}" in checked_keys:
                         continue
                     if EXCLUDED_CONTENT_RE.search(title) or not _has_japanese(title):
                         continue
                     if uid not in seed_uids:
-                        seed_uids[uid] = {"uid": uid, "seed_cid": cid, "niche": niche}
+                        seed_uids[uid] = {"uid": uid, "seed_cid": cid, "niche": niche, "seed_views": views}
             except Exception as exc:
                 print(f"[warn] [niconico] search error ({kw}): {exc}", flush=True)
-            time.sleep(random.uniform(1.0, 2.0))
+            time.sleep(random.uniform(0.9, 1.8))
 
+    sorted_seeds = sorted(seed_uids.values(), key=lambda x: int(x.get("seed_views") or 0), reverse=True)
     candidates: list[dict[str, Any]] = []
-    for uid, meta in list(seed_uids.items())[: max_candidates * 2]:
+    for meta in sorted_seeds[: max_candidates * 2]:
         if len(candidates) >= max_candidates:
             break
+        uid = meta["uid"]
         vids = _fetch_nico_user_videos(uid)
         if len(vids) < 5:
             continue
@@ -156,7 +157,7 @@ def scout_niconico_creators(
                 "videos": vids[:10],
             }
         )
-        time.sleep(random.uniform(1.0, 2.0))
+        time.sleep(random.uniform(0.8, 1.6))
 
     next_cursor = (cursor_idx + keywords_per_run) % n_kw
     print(f"[niconico_scout] Returning {len(candidates)} native creators (next_cursor={next_cursor}).", flush=True)

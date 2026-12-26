@@ -80,49 +80,54 @@ def scout_rutube_creators(
     checked_keys: set[str],
     cursor_idx: int = 0,
     keywords_per_run: int = 2,
-    max_candidates: int = 12,
+    max_candidates: int = 16,
     min_duration_sec: int = 120,
 ) -> tuple[list[dict[str, Any]], int]:
-    """Scout native Russian long-form Rutube creators."""
+    """Scout native Russian long-form Rutube creators sorted by hits + recency."""
     hdr = {"User-Agent": UA, "Referer": "https://rutube.ru/"}
-    seed_authors: dict[str, dict[str, str]] = {}
+    seed_authors: dict[str, dict[str, Any]] = {}
     n_kw = len(RUTUBE_KEYWORDS)
 
     for step in range(keywords_per_run):
         kw, niche = RUTUBE_KEYWORDS[(cursor_idx + step) % n_kw]
-        for page in (1, 2):
-            try:
-                r = requests.get(
-                    "https://rutube.ru/api/search/video/",
-                    params={"query": kw, "format": "json", "page": page},
-                    headers=hdr,
-                    timeout=15,
-                ).json()
-                for v in r.get("results") or []:
-                    au = v.get("author") or {}
-                    aid = str(au.get("id") or "").strip()
-                    aname = str(au.get("name") or "").strip()
-                    title = str(v.get("title") or "").strip()
-                    dur = int(v.get("duration") or 0)
-                    if not aid or f"rutube:{aid}" in checked_keys or dur < min_duration_sec:
-                        continue
-                    if EXCLUDED_CONTENT_RE.search(title) or not _has_russian(title):
-                        continue
-                    if aid not in seed_authors:
-                        seed_authors[aid] = {
-                            "uid": aid,
-                            "name": aname,
-                            "avatar_url": str(au.get("avatar_url") or "").strip(),
-                            "niche": niche,
-                        }
-            except Exception as exc:
-                print(f"[warn] [rutube] search error ({kw}): {exc}", flush=True)
-            time.sleep(random.uniform(1.5, 3.0))
+        for sort_mode in ("hits", "created_ts"):
+            for page in (1, 2):
+                try:
+                    r = requests.get(
+                        "https://rutube.ru/api/search/video/",
+                        params={"query": kw, "format": "json", "sort": sort_mode, "page": page},
+                        headers=hdr,
+                        timeout=15,
+                    ).json()
+                    for v in r.get("results") or []:
+                        au = v.get("author") or {}
+                        aid = str(au.get("id") or "").strip()
+                        aname = str(au.get("name") or "").strip()
+                        title = str(v.get("title") or "").strip()
+                        dur = int(v.get("duration") or 0)
+                        hits = int(v.get("hits") or 0)
+                        if not aid or f"rutube:{aid}" in checked_keys or dur < min_duration_sec or hits < 2500:
+                            continue
+                        if EXCLUDED_CONTENT_RE.search(title) or not _has_russian(title):
+                            continue
+                        if aid not in seed_authors:
+                            seed_authors[aid] = {
+                                "uid": aid,
+                                "name": aname,
+                                "avatar_url": str(au.get("avatar_url") or "").strip(),
+                                "niche": niche,
+                                "seed_hits": hits,
+                            }
+                except Exception as exc:
+                    print(f"[warn] [rutube] search error ({kw}): {exc}", flush=True)
+                time.sleep(random.uniform(1.0, 2.0))
 
+    sorted_seeds = sorted(seed_authors.values(), key=lambda x: int(x.get("seed_hits") or 0), reverse=True)
     candidates: list[dict[str, Any]] = []
-    for aid, meta in list(seed_authors.items())[: max_candidates * 2]:
+    for meta in sorted_seeds[: max_candidates * 2]:
         if len(candidates) >= max_candidates:
             break
+        aid = meta["uid"]
         vids = _fetch_rutube_person_videos(aid, hdr)
         if len(vids) < 5:
             continue
@@ -146,7 +151,7 @@ def scout_rutube_creators(
                 "videos": vids[:10],
             }
         )
-        time.sleep(random.uniform(1.0, 2.2))
+        time.sleep(random.uniform(0.8, 1.8))
 
     next_cursor = (cursor_idx + keywords_per_run) % n_kw
     print(f"[rutube_scout] Returning {len(candidates)} native creators (next_cursor={next_cursor}).", flush=True)
