@@ -1,11 +1,9 @@
 import asyncio
 import json
-import os
 import random
 import re
 import subprocess
 import time
-from datetime import datetime, timezone
 from typing import Any
 
 import requests
@@ -175,7 +173,6 @@ def _videos_layer2_bili_cli(mid: str) -> list[dict[str, Any]]:
 
 
 def _videos_layer3_api(mid: str, hdr: dict[str, str], kv: dict[str, str]) -> list[dict[str, Any]]:
-    # Try bilibili-api-python first, then web-dynamic space feed
     try:
         from bilibili_api import Credential, user
 
@@ -244,7 +241,6 @@ def _videos_layer3_api(mid: str, hdr: dict[str, str], kv: dict[str, str]) -> lis
 
 
 def fetch_creator_videos_3layer(mid: str, hdr: dict[str, str], kv: dict[str, str], pw_cookies: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    # Layer 3 (API) first if polite & fast, then bilibili-cli, then Playwright WBI bypass
     vids = _videos_layer3_api(mid, hdr, kv)
     if not vids:
         try:
@@ -261,26 +257,28 @@ def scout_bilibili_creators(
     cookies_txt: str,
     checked_keys: set[str],
     cursor_idx: int = 0,
-    keywords_per_run: int = 2,
-    max_candidates: int = 12,
+    keywords_per_run: int = 3,
+    max_candidates: int = 16,
     min_duration_sec: int = 120,
 ) -> tuple[list[dict[str, Any]], int]:
-    """Scout native Chinese long-form Bilibili creators with polite 5-10s delays."""
+    """Scout active, high-view native Chinese long-form Bilibili creators (including 2-10m sweet spot)."""
     ck_hdr, kv, pw_cookies = parse_cookies(cookies_txt)
     hdr = {"User-Agent": UA, "Referer": "https://search.bilibili.com/"}
     if ck_hdr:
         hdr["Cookie"] = ck_hdr
 
-    seed_mids: dict[str, dict[str, str]] = {}
+    cutoff_45d = int(time.time()) - 45 * 86400
+    seed_mids: dict[str, dict[str, Any]] = {}
     n_kw = len(BILIBILI_KEYWORDS)
     for step in range(keywords_per_run):
         kw, niche = BILIBILI_KEYWORDS[(cursor_idx + step) % n_kw]
-        for order in ("totalrank", "pubdate"):
-            for page in (1, 2, 3):
+        for order in ("click", "totalrank"):
+            for page in (1, 2):
                 try:
                     r = requests.get(
                         "https://api.bilibili.com/x/web-interface/search/type",
-                        params={"search_type": "video", "keyword": kw, "order": order, "duration": 2, "page": page},
+                        # duration=0 covers ALL lengths so 2-10m creators aren't missed
+                        params={"search_type": "video", "keyword": kw, "order": order, "duration": 0, "page": page},
                         headers=hdr,
                         timeout=15,
                     ).json()
@@ -295,20 +293,37 @@ def scout_bilibili_creators(
                         author = _strip_html(item.get("author") or "")
                         title = _strip_html(item.get("title") or "")
                         dur = _parse_dur(item.get("duration") or "0:0")
+                        play = _parse_stat(item.get("play"))
+                        pub = int(item.get("pubdate") or 0)
                         if not mid or f"bilibili:{mid}" in checked_keys or dur < min_duration_sec:
                             continue
                         if EXCLUDED_CONTENT_RE.search(title) or not _has_chinese(title):
                             continue
-                        if mid not in seed_mids:
-                            seed_mids[mid] = {"mid": mid, "name": author, "niche": niche}
+                        is_rec = int(pub >= cutoff_45d)
+                        prev = seed_mids.get(mid)
+                        if not prev or (is_rec, play) > (prev["is_recent"], prev["seed_play"]):
+                            seed_mids[mid] = {
+                                "mid": mid,
+                                "name": author,
+                                "niche": niche,
+                                "is_recent": is_rec,
+                                "seed_play": play,
+                            }
                 except Exception as exc:
                     print(f"[warn] [bilibili] search error ({kw}): {exc}", flush=True)
-                time.sleep(random.uniform(5.0, 9.0))  # Polite delay to avoid HTTP 412
+                time.sleep(random.uniform(5.0, 8.5))
 
+    # Prioritize creators with recent (<45d) uploads and high play counts
+    sorted_seeds = sorted(
+        seed_mids.values(),
+        key=lambda x: (x["is_recent"], x["seed_play"]),
+        reverse=True,
+    )
     candidates: list[dict[str, Any]] = []
-    for mid, meta in list(seed_mids.items())[: max_candidates * 2]:
+    for meta in sorted_seeds[: max_candidates * 2]:
         if len(candidates) >= max_candidates:
             break
+        mid = meta["mid"]
         vids = fetch_creator_videos_3layer(mid, hdr, kv, pw_cookies)
         if len(vids) < 5:
             time.sleep(random.uniform(4.0, 7.0))
@@ -316,7 +331,6 @@ def scout_bilibili_creators(
         prof = _fetch_creator_profile_info(mid, hdr)
         name = prof["name"] or meta["name"]
         bio = prof["bio"]
-        # Enforce native Chinese creator (skip overseas/English-only accounts)
         if not (_has_chinese(name) or _has_chinese(bio)) or not all(_has_chinese(v["title"]) for v in vids[:3]):
             continue
         candidates.append(
@@ -333,7 +347,7 @@ def scout_bilibili_creators(
                 "videos": vids[:10],
             }
         )
-        time.sleep(random.uniform(5.0, 8.5))
+        time.sleep(random.uniform(4.5, 7.5))
 
     next_cursor = (cursor_idx + keywords_per_run) % n_kw
     print(f"[bilibili_scout] Returning {len(candidates)} native creators (next_cursor={next_cursor}).", flush=True)

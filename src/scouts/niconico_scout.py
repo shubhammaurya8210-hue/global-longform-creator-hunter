@@ -1,13 +1,16 @@
 import random
 import re
 import time
+import warnings
 from datetime import datetime, timezone
 from typing import Any
 
 import requests
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, XMLParsedAsHTMLWarning
 
 from ..keywords_pool import EXCLUDED_CONTENT_RE, NICONICO_KEYWORDS
+
+warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
 SNAP_URL = "https://snapshot.search.nicovideo.jp/api/v2/snapshot/video/contents/search"
@@ -88,17 +91,18 @@ def _fetch_nico_user_videos(uid: str) -> list[dict[str, Any]]:
 def scout_niconico_creators(
     checked_keys: set[str],
     cursor_idx: int = 0,
-    keywords_per_run: int = 2,
-    max_candidates: int = 12,
+    keywords_per_run: int = 3,
+    max_candidates: int = 14,
     min_duration_sec: int = 120,
 ) -> tuple[list[dict[str, Any]], int]:
-    """Scout native Japanese long-form Niconico creators via Snapshot v2 + nvapi user videos."""
+    """Scout native Japanese long-form Niconico creators prioritizing active (<45d) high-view uploaders."""
     seed_uids: dict[str, dict[str, Any]] = {}
     n_kw = len(NICONICO_KEYWORDS)
+    cutoff_45d = int(time.time()) - 45 * 86400
 
     for step in range(keywords_per_run):
         kw, niche = NICONICO_KEYWORDS[(cursor_idx + step) % n_kw]
-        for sort_key in ("-viewCounter", "-startTime"):
+        for sort_key, lim in (("-startTime", 50), ("-viewCounter", 25)):
             try:
                 r = requests.get(
                     SNAP_URL,
@@ -108,7 +112,7 @@ def scout_niconico_creators(
                         "fields": "contentId,title,userId,viewCounter,lengthSeconds,startTime,thumbnailUrl",
                         "filters[lengthSeconds][gte]": min_duration_sec,
                         "_sort": sort_key,
-                        "_limit": 25,
+                        "_limit": lim,
                     },
                     headers={"User-Agent": "GlobalCreatorHunter/1.0"},
                     timeout=15,
@@ -120,17 +124,27 @@ def scout_niconico_creators(
                     title = str(v.get("title") or "").strip()
                     cid = str(v.get("contentId") or "").strip()
                     views = int(v.get("viewCounter") or 0)
+                    sts = _parse_iso_ts(str(v.get("startTime") or ""))
                     if not uid or not cid or f"niconico:{uid}" in checked_keys:
                         continue
                     if EXCLUDED_CONTENT_RE.search(title) or not _has_japanese(title):
                         continue
-                    if uid not in seed_uids:
-                        seed_uids[uid] = {"uid": uid, "seed_cid": cid, "niche": niche, "seed_views": views}
+                    is_rec = int(sts >= cutoff_45d)
+                    prev = seed_uids.get(uid)
+                    if not prev or (is_rec, views) > (prev["is_recent"], prev["seed_views"]):
+                        seed_uids[uid] = {
+                            "uid": uid,
+                            "seed_cid": cid,
+                            "niche": niche,
+                            "is_recent": is_rec,
+                            "seed_views": views,
+                        }
             except Exception as exc:
                 print(f"[warn] [niconico] search error ({kw}): {exc}", flush=True)
-            time.sleep(random.uniform(0.9, 1.8))
+            time.sleep(random.uniform(0.9, 1.6))
 
-    sorted_seeds = sorted(seed_uids.values(), key=lambda x: int(x.get("seed_views") or 0), reverse=True)
+    # Prioritize creators active in last 45d first so recent 30d uploaders aren't buried behind old viral hits
+    sorted_seeds = sorted(seed_uids.values(), key=lambda x: (x["is_recent"], x["seed_views"]), reverse=True)
     candidates: list[dict[str, Any]] = []
     for meta in sorted_seeds[: max_candidates * 2]:
         if len(candidates) >= max_candidates:
@@ -157,7 +171,7 @@ def scout_niconico_creators(
                 "videos": vids[:10],
             }
         )
-        time.sleep(random.uniform(0.8, 1.6))
+        time.sleep(random.uniform(0.7, 1.4))
 
     next_cursor = (cursor_idx + keywords_per_run) % n_kw
     print(f"[niconico_scout] Returning {len(candidates)} native creators (next_cursor={next_cursor}).", flush=True)
