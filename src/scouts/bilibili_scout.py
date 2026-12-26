@@ -276,7 +276,7 @@ def scout_bilibili_creators(
     max_candidates: int = 10,
     min_duration_sec: int = 120,
 ) -> tuple[list[dict[str, Any]], int]:
-    """Scout active 15k+ avg-view native Chinese long-form Bilibili creators without wasting slots on low-view channels."""
+    """Scout rising mid-tier (15k-250k) & bookmarked active Bilibili creators least likely to already mirror on YT."""
     min_u30 = int(os.environ.get("MIN_UPLOADS_LAST_30D", "5"))
     min_views = int(os.environ.get("MIN_AVG_VIEWS", "15000"))
     ck_hdr, kv, pw_cookies = parse_cookies(cookies_txt)
@@ -289,8 +289,8 @@ def scout_bilibili_creators(
     n_kw = len(BILIBILI_KEYWORDS)
     for step in range(keywords_per_run):
         kw, niche = BILIBILI_KEYWORDS[(cursor_idx + step) % n_kw]
-        for order in ("click", "totalrank"):
-            for page in (1, 2):
+        for order in ("stow", "totalrank"):
+            for page in (2, 3):
                 try:
                     r = requests.get(
                         "https://api.bilibili.com/x/web-interface/search/type",
@@ -316,20 +316,22 @@ def scout_bilibili_creators(
                         if EXCLUDED_CONTENT_RE.search(title) or not _has_chinese(title):
                             continue
                         is_rec = int(pub >= cutoff_45d)
+                        is_mid_gem = int(15000 <= play <= 250000)
                         prev = seed_mids.get(mid)
-                        if not prev or (is_rec, play) > (prev["is_recent"], prev["seed_play"]):
+                        if not prev or (is_rec, is_mid_gem, play) > (prev["is_recent"], prev["is_mid_gem"], prev["seed_play"]):
                             seed_mids[mid] = {
                                 "mid": mid,
                                 "name": author,
                                 "niche": niche,
                                 "is_recent": is_rec,
+                                "is_mid_gem": is_mid_gem,
                                 "seed_play": play,
                             }
                 except Exception as exc:
                     print(f"[warn] [bilibili] search error ({kw}): {exc}", flush=True)
                 time.sleep(random.uniform(4.5, 7.5))
 
-    sorted_seeds = sorted(seed_mids.values(), key=lambda x: (x["is_recent"], x["seed_play"]), reverse=True)
+    sorted_seeds = sorted(seed_mids.values(), key=lambda x: (x["is_recent"], x["is_mid_gem"], x["seed_play"]), reverse=True)
     candidates: list[dict[str, Any]] = []
     pre_skipped = 0
     for meta in sorted_seeds[:48]:
