@@ -875,6 +875,43 @@
         "https://www.youtube.com/watch?v=_x4QG3_61I4"
       ],
       "ts": "2026-12-27"
+    },
+    "bilibili:504799975": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/channel/UClmacQBTgUBHAE3qs-GjzJQ",
+        "https://www.youtube.com/channel/UC-8JemNCioPEHxIPPXC8-kw",
+        "https://www.youtube.com/channel/UChfG-XaOo9j2s3XPDNsdUmw",
+        "https://www.youtube.com/@达哥在上海_rzbk",
+        "https://www.youtube.com/watch?v=ubsxw97DmHc",
+        "https://www.youtube.com/playlist?list=PLtbaIvqDOgEG8nr2ZWpy0Eie9DVCE9dKE",
+        "https://www.youtube.com/watch?v=ZRiyK5pmpuI",
+        "https://www.youtube.com/watch?v=1OPhkgd5Di0"
+      ],
+      "ts": "2026-12-27"
+    },
+    "rutube:37957257": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": 78,
+      "ts": "2026-12-27"
+    },
+    "bilibili:8263502": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/channel/UCG-y-cOxaJMwZZiRsPEnljA",
+        "https://www.youtube.com/@chengfeiyixia",
+        "https://www.youtube.com/watch?v=ubsxw97DmHc"
+      ],
+      "ts": "2026-12-27"
+    },
+    "bilibili:3546578782522294": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/watch?v=ckwSm19ldmY",
+        "https://www.youtube.com/watch?v=hE5F0Ob27Xs",
+        "https://www.youtube.com/watch?v=7ggKiV64qRE"
+      ],
+      "ts": "2026-12-27"
     }
   }
 }
