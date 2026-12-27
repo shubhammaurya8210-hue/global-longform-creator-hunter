@@ -854,6 +854,11 @@
       "status": "REJECTED_AI_AUDIT",
       "score": null,
       "ts": "2026-12-27"
+    },
+    "bilibili:3690975752882453": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": 15,
+      "ts": "2026-12-27"
     }
   }
 }
