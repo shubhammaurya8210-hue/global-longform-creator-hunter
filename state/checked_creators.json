@@ -920,6 +920,14 @@
         "https://www.youtube.com/shorts/IUnujaqpfms?utm_medium=organic&utm_source=yandexsmartcamera"
       ],
       "ts": "2026-12-27"
+    },
+    "bilibili:3546720560483271": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/channel/UCeHkUcivEnSzpmPUYW2Nheg",
+        "https://www.youtube.com/channel/UCri9MSSkAaOw7JeSLN8Ptzg?utm_medium=organic&utm_source=yandexsmartcamera"
+      ],
+      "ts": "2026-12-27"
     }
   }
 }
