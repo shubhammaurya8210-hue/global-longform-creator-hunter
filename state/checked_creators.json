@@ -859,6 +859,22 @@
       "status": "REJECTED_AI_AUDIT",
       "score": 15,
       "ts": "2026-12-27"
+    },
+    "bilibili:429711841": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": 15,
+      "ts": "2026-12-27"
+    },
+    "bilibili:1274801752": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/channel/UCm9VVJPdCZ629FI4Up6fbKw",
+        "https://www.youtube.com/watch?v=tT9Nn5u4aP0",
+        "https://www.youtube.com/watch?v=bVtxK-skIi8",
+        "https://www.youtube.com/watch?v=8uiA_xGpwKo",
+        "https://www.youtube.com/watch?v=_x4QG3_61I4"
+      ],
+      "ts": "2026-12-27"
     }
   }
 }
