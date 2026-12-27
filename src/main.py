@@ -73,17 +73,26 @@ def main() -> int:
 
     pool: list[dict[str, Any]] = []
     if "bilibili" in plat_order:
-        b_cands, b_next = scout_bilibili_creators(cookies_txt, checked_keys, cursor_idx=int(cursor.get("bilibili_idx") or 0), min_duration_sec=min_dur)
-        cursor["bilibili_idx"] = b_next
-        pool.extend(b_cands)
+        try:
+            b_cands, b_next = scout_bilibili_creators(cookies_txt, checked_keys, cursor_idx=int(cursor.get("bilibili_idx") or 0), min_duration_sec=min_dur)
+            cursor["bilibili_idx"] = b_next
+            pool.extend(b_cands)
+        except Exception as exc:
+            print(f"[warn] [bilibili_scout] isolated failure (continuing other platforms): {exc}", flush=True)
     if "rutube" in plat_order:
-        r_cands, r_next = scout_rutube_creators(checked_keys, cursor_idx=int(cursor.get("rutube_idx") or 0), min_duration_sec=min_dur)
-        cursor["rutube_idx"] = r_next
-        pool.extend(r_cands)
+        try:
+            r_cands, r_next = scout_rutube_creators(checked_keys, cursor_idx=int(cursor.get("rutube_idx") or 0), min_duration_sec=min_dur)
+            cursor["rutube_idx"] = r_next
+            pool.extend(r_cands)
+        except Exception as exc:
+            print(f"[warn] [rutube_scout] isolated failure (continuing other platforms): {exc}", flush=True)
     if "niconico" in plat_order:
-        n_cands, n_next = scout_niconico_creators(checked_keys, cursor_idx=int(cursor.get("niconico_idx") or 0), min_duration_sec=min_dur)
-        cursor["niconico_idx"] = n_next
-        pool.extend(n_cands)
+        try:
+            n_cands, n_next = scout_niconico_creators(checked_keys, cursor_idx=int(cursor.get("niconico_idx") or 0), min_duration_sec=min_dur)
+            cursor["niconico_idx"] = n_next
+            pool.extend(n_cands)
+        except Exception as exc:
+            print(f"[warn] [niconico_scout] isolated failure (continuing other platforms): {exc}", flush=True)
 
     # Interleave candidates by prioritized platform order
     by_plat: dict[str, list[dict[str, Any]]] = {p: [] for p in plat_order}
