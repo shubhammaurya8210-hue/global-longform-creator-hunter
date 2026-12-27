@@ -46,17 +46,18 @@ def send_creator_alert(
     serp_left = st.get("serpapi_left")
     if serp_st == "verified":
         left_tag = f", {serp_left} left" if serp_left is not None else ""
-        lens_str = f"SerpApi ✅ ({st.get('serpapi_hits', 0)} hits{left_tag})"
+        web_note = " (Google Lens: CAPTCHA skipped)" if (st.get("lens_blocked") or st.get("lens_captcha_skipped")) else ""
+        lens_str = f"SerpApi Google Lens ✅ ({st.get('serpapi_hits', 0)} hits{left_tag}){web_note}"
+    elif st.get("lens_blocked") or st.get("lens_captcha_skipped"):
+        lens_str = "Google Lens: CAPTCHA skipped"
     elif serp_st == "quota_exhausted":
-        lens_str = "⏸️ 250 quota finished (auto-off; YT+Bing+Yandex active)"
-    elif st.get("lens_blocked"):
-        lens_str = "⚠️ Azure IP Gate"
+        lens_str = "Google Lens: ⏸️ 250 quota finished (auto-off; YT+Bing+Yandex active)"
     else:
-        lens_str = f"✅ ({st.get('lens_hits', 0)} hits)"
+        lens_str = f"Google Lens ✅ ({st.get('lens_hits', 0)} hits)"
     proof_line = (
         f"Bio ✅ | YT Live &amp; Bing/Yahoo ({st.get('yt_bing_hits', 0)} hits) ✅ | "
         f"Yandex Sites+Similar ({st.get('yandex_hits', 0)} hits) ✅ | "
-        f"Google Lens {lens_str} | L7 Audited {st.get('audited_l7', 0)} matches ✅"
+        f"{lens_str} | L7 Audited {st.get('audited_l7', 0)} matches ✅"
     )
 
     lines = [

@@ -195,6 +195,45 @@ def _youtube_live_html_search(query: str, max_items: int = 8) -> list[dict[str, 
     return out
 
 
+def _ytdlp_youtube_search(query: str, max_items: int = 5) -> list[dict[str, Any]]:
+    """Fallback/supplemental YouTube search via yt-dlp ytsearch."""
+    out: list[dict[str, Any]] = []
+    if not query.strip():
+        return out
+    try:
+        import yt_dlp
+
+        ydl_opts = {
+            "quiet": True,
+            "no_warnings": True,
+            "extract_flat": True,
+            "skip_download": True,
+            "socket_timeout": 12,
+        }
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            res = ydl.extract_info(f"ytsearch{max_items}:{query[:80]}", download=False)
+        for ent in (res or {}).get("entries") or []:
+            vid = str(ent.get("id") or "").strip()
+            url = str(ent.get("url") or "").strip()
+            if vid and not url.startswith("http"):
+                url = f"https://www.youtube.com/watch?v={vid}"
+            if not url or "youtube.com" not in url.lower():
+                continue
+            out.append(
+                {
+                    "url": url,
+                    "title": str(ent.get("title") or ""),
+                    "channel": str(ent.get("channel") or ent.get("uploader") or ""),
+                    "channel_url": str(ent.get("channel_url") or ent.get("uploader_url") or ""),
+                    "is_channel": False,
+                    "latest_upload_ts": int(ent.get("timestamp") or 0),
+                }
+            )
+    except Exception:
+        pass
+    return out
+
+
 def _ddg_social_search(query: str) -> list[dict[str, str]]:
     """Query clean backends ('bing', 'yahoo') first so YouTube/FB URLs aren't hidden behind /go/v1/ wrappers."""
     hits: list[dict[str, str]] = []
@@ -235,17 +274,25 @@ def _layer2_3_text_search(creator: dict[str, Any], audit: dict[str, Any], gemini
             seen_k.add(k)
             found.append(item)
 
-    for al in aliases[:4]:
-        for e in _youtube_live_html_search(al, max_items=6):
+    for idx, al in enumerate(aliases[:4]):
+        yt_hits = _youtube_live_html_search(al, max_items=6)
+        for e in yt_hits:
             _add({"source": f"Layer 2 (YT Live: {al})", **e})
+        if idx < 2 or not yt_hits:
+            for e in _ytdlp_youtube_search(al, max_items=5):
+                _add({"source": f"Layer 2 (yt-dlp: {al})", **e})
         for site in ("youtube.com", "facebook.com"):
             for h in _ddg_social_search(f'site:{site} "{al}"'):
                 _add({"source": f"Layer 2 (Web {site}: {al})", **h})
         time.sleep(0.5)
 
-    for t in [*native_titles[:3], *en_titles[:2]]:
-        for e in _youtube_live_html_search(t, max_items=5):
+    for idx, t in enumerate([*native_titles[:3], *en_titles[:2]]):
+        yt_hits = _youtube_live_html_search(t, max_items=5)
+        for e in yt_hits:
             _add({"source": "Layer 3 (YT Live Title)", **e})
+        if idx < 2 and not yt_hits:
+            for e in _ytdlp_youtube_search(t[:70], max_items=4):
+                _add({"source": "Layer 3 (yt-dlp Title)", **e})
         for site in ("youtube.com", "facebook.com"):
             for h in _ddg_social_search(f'site:{site} "{t[:70]}"'):
                 _add({"source": f"Layer 3 (Web Title {site})", **h})
@@ -711,6 +758,7 @@ def verify_creator_8layer(
                     ghits, is_blk = _google_lens_reverse_search(lpage, img_p, pub_url)
                     if is_blk:
                         lens_blocked = True
+                        print("  [8Layer] Google Lens: CAPTCHA skipped -> relying on Yandex + yt-dlp + DDG YT/FB + Bio/Title checks", flush=True)
                     for u in ghits:
                         lens_hits += 1
                         k = _norm_social_key(u)
@@ -758,6 +806,7 @@ def verify_creator_8layer(
         "yandex_hits": yandex_hits,
         "lens_hits": lens_hits,
         "lens_blocked": lens_blocked,
+        "lens_captcha_skipped": lens_blocked,
         "audited_l7": len(ordered_cands),
         "serpapi_status": "not_run",
         "serpapi_hits": 0,

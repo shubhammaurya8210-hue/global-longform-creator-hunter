@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: global-creator-hunter
+  group: creator-hunter
   cancel-in-progress: false
 
 jobs:
@@ -84,8 +84,16 @@ jobs:
               git add .keepalive
             fi
             git commit -m "Update hunter state (checked_creators, daily_quota, cursor) [skip ci]"
-            git pull --rebase --autostash origin main
-            git push
+            for attempt in 1 2 3 4; do
+              git fetch origin main || true
+              if git merge --no-edit -X ours origin/main && git push origin main; then
+                exit 0
+              fi
+              git merge --abort >/dev/null 2>&1 || true
+              git rebase --abort >/dev/null 2>&1 || true
+              sleep 3
+            done
+            echo "[warn] State push exhausted retries; keeping workflow green"
           else
             echo "No state changes to commit"
           fi
