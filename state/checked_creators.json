@@ -792,6 +792,33 @@
       "status": "REJECTED_AI_AUDIT",
       "score": null,
       "ts": "2026-12-26"
+    },
+    "bilibili:3690970482739481": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-27"
+    },
+    "bilibili:267599661": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.facebook.com/people/欧大发/100054892627368/",
+        "https://www.youtube.com/watch?v=MWBs8NLXTa4",
+        "https://www.youtube.com/watch?v=9fVyOhisvY0",
+        "https://www.youtube.com/watch?v=JRTl-fBEQ7g",
+        "https://www.youtube.com/watch?app=desktop&v=N_y6-Mvz6sI",
+        "https://www.youtube.com/watch?v=Mr-uRDLTPn4"
+      ],
+      "ts": "2026-12-27"
+    },
+    "bilibili:1044393410": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-27"
+    },
+    "bilibili:35892284": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-27"
     }
   }
 }
