@@ -819,6 +819,41 @@
       "status": "REJECTED_AI_AUDIT",
       "score": null,
       "ts": "2026-12-27"
+    },
+    "bilibili:8372353": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-27"
+    },
+    "bilibili:18937162": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-27"
+    },
+    "bilibili:477137495": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-27"
+    },
+    "bilibili:471278344": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-27"
+    },
+    "bilibili:30819051": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-27"
+    },
+    "bilibili:3546589056469434": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-27"
+    },
+    "bilibili:453861697": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": null,
+      "ts": "2026-12-27"
     }
   }
 }
