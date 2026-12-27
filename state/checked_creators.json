@@ -912,6 +912,14 @@
         "https://www.youtube.com/watch?v=7ggKiV64qRE"
       ],
       "ts": "2026-12-27"
+    },
+    "bilibili:525528347": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/channel/UCY4tWLk3Vjkor5O54g-iajA",
+        "https://www.youtube.com/shorts/IUnujaqpfms?utm_medium=organic&utm_source=yandexsmartcamera"
+      ],
+      "ts": "2026-12-27"
     }
   }
 }
