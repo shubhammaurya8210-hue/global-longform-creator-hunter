@@ -961,6 +961,16 @@
         "https://www.youtube.com/v/dzjekYPvnUs?utm_medium=organic&utm_source=yandexsmartcamera"
       ],
       "ts": "2026-12-28"
+    },
+    "rutube:35808226": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://youtube.com/@live3232?si=kERizQF4Nne9uTR-",
+        "https://www.youtube.com/channel/UCnuUMrZA1wjQM275EyGTu4g",
+        "https://www.youtube.com/watch?v=i5-etEfsVhQ",
+        "https://www.youtube.com/watch?v=qOuBrZ3reJ0"
+      ],
+      "ts": "2026-12-28"
     }
   }
 }
