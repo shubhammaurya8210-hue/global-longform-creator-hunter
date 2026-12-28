@@ -254,29 +254,20 @@ def fetch_creator_videos_3layer(mid: str, hdr: dict[str, str], kv: dict[str, str
     return vids
 
 
-def _passes_quick_stats(vids: list[dict[str, Any]], min_dur: int, min_u30: int, min_views: int) -> bool:
-    if len(vids) < 5:
-        return False
-    last5 = vids[:5]
-    if sum(1 for v in last5 if int(v.get("duration_sec") or 0) >= min_dur) < 4:
-        return False
-    cutoff_30d = int(time.time()) - 30 * 86400
-    if sum(1 for v in vids if int(v.get("created_ts") or 0) >= cutoff_30d) < min_u30:
-        return False
-    if sum(int(v.get("views") or 0) for v in last5) / 5.0 < min_views:
-        return False
-    return True
+from ..quality_filter import apply_hard_filters
 
 
 def scout_bilibili_creators(
     cookies_txt: str,
     checked_keys: set[str],
     cursor_idx: int = 0,
-    keywords_per_run: int = 3,
+    round_idx: int = 0,
+    keywords_per_run: int = 4,
     max_candidates: int = 10,
     min_duration_sec: int = 120,
-) -> tuple[list[dict[str, Any]], int]:
-    """Scout rising mid-tier (15k-250k) & bookmarked active Bilibili creators least likely to already mirror on YT."""
+    skipped_out: dict[str, dict[str, Any]] | None = None,
+) -> tuple[list[dict[str, Any]], int, int]:
+    """Scout rising mid-tier (12k-250k) & bookmarked active Bilibili creators across rotating pages."""
     min_u30 = int(os.environ.get("MIN_UPLOADS_LAST_30D", "5"))
     min_views = int(os.environ.get("MIN_AVG_VIEWS", "15000"))
     ck_hdr, kv, pw_cookies = parse_cookies(cookies_txt)
@@ -287,10 +278,14 @@ def scout_bilibili_creators(
     cutoff_45d = int(time.time()) - 45 * 86400
     seed_mids: dict[str, dict[str, Any]] = {}
     n_kw = len(BILIBILI_KEYWORDS)
+    p1 = 1 + (round_idx * 2) % 8
+    pages = (p1, p1 + 1)
+    orders = ("stow", "click") if (round_idx % 2 == 0) else ("totalrank", "pubdate")
+
     for step in range(keywords_per_run):
         kw, niche = BILIBILI_KEYWORDS[(cursor_idx + step) % n_kw]
-        for order in ("stow", "totalrank"):
-            for page in (2, 3):
+        for order in orders:
+            for page in pages:
                 try:
                     r = requests.get(
                         "https://api.bilibili.com/x/web-interface/search/type",
@@ -311,12 +306,12 @@ def scout_bilibili_creators(
                         dur = _parse_dur(item.get("duration") or "0:0")
                         play = _parse_stat(item.get("play"))
                         pub = int(item.get("pubdate") or 0)
-                        if not mid or f"bilibili:{mid}" in checked_keys or dur < min_duration_sec or play < 8000:
+                        if not mid or f"bilibili:{mid}" in checked_keys or dur < min_duration_sec or play < 5000:
                             continue
                         if EXCLUDED_CONTENT_RE.search(title) or not _has_chinese(title):
                             continue
                         is_rec = int(pub >= cutoff_45d)
-                        is_mid_gem = int(15000 <= play <= 250000)
+                        is_mid_gem = int(12000 <= play <= 250000)
                         prev = seed_mids.get(mid)
                         if not prev or (is_rec, is_mid_gem, play) > (prev["is_recent"], prev["is_mid_gem"], prev["seed_play"]):
                             seed_mids[mid] = {
@@ -329,31 +324,42 @@ def scout_bilibili_creators(
                             }
                 except Exception as exc:
                     print(f"[warn] [bilibili] search error ({kw}): {exc}", flush=True)
-                time.sleep(random.uniform(4.5, 7.5))
+                time.sleep(random.uniform(3.5, 5.5))
 
     sorted_seeds = sorted(seed_mids.values(), key=lambda x: (x["is_recent"], x["is_mid_gem"], x["seed_play"]), reverse=True)
     candidates: list[dict[str, Any]] = []
     pre_skipped = 0
-    for meta in sorted_seeds[:48]:
+    for meta in sorted_seeds[:36]:
         if len(candidates) >= max_candidates:
             break
         mid = meta["mid"]
+        ckey = f"bilibili:{mid}"
         vids = fetch_creator_videos_3layer(mid, hdr, kv, pw_cookies)
-        if not _passes_quick_stats(vids, min_duration_sec, min_u30, min_views):
+        ok_stats, st_reason = apply_hard_filters(
+            {"name": meta["name"], "bio": "", "platform": "bilibili", "videos": vids},
+            min_duration_sec=min_duration_sec,
+            min_uploads_30d=min_u30,
+            min_avg_views=min_views,
+        )
+        if not ok_stats:
             pre_skipped += 1
-            time.sleep(random.uniform(2.5, 4.2))
+            if skipped_out is not None and vids:
+                skipped_out[ckey] = {"status": "REJECTED_FILTER", "reason": st_reason.get("reason", "prefilter")}
+            time.sleep(random.uniform(1.8, 3.0))
             continue
         prof = _fetch_creator_profile_info(mid, hdr)
         name = prof["name"] or meta["name"]
         bio = prof["bio"]
         if not (_has_chinese(name) or _has_chinese(bio)) or not all(_has_chinese(v["title"]) for v in vids[:3]):
+            if skipped_out is not None:
+                skipped_out[ckey] = {"status": "REJECTED_FILTER", "reason": "non-native titles/profile"}
             continue
         candidates.append(
             {
                 "platform": "bilibili",
                 "platform_label": "🇨🇳 Bilibili",
                 "uid": mid,
-                "creator_key": f"bilibili:{mid}",
+                "creator_key": ckey,
                 "name": name,
                 "bio": bio,
                 "avatar_url": prof["avatar_url"],
@@ -362,8 +368,10 @@ def scout_bilibili_creators(
                 "videos": vids[:10],
             }
         )
-        time.sleep(random.uniform(4.0, 6.5))
+        time.sleep(random.uniform(3.0, 4.8))
 
-    next_cursor = (cursor_idx + keywords_per_run) % n_kw
-    print(f"[bilibili_scout] Returning {len(candidates)} qualified creators (pre_skipped={pre_skipped}, next_cursor={next_cursor}).", flush=True)
-    return candidates, next_cursor
+    raw_next = cursor_idx + keywords_per_run
+    next_cursor = raw_next % n_kw
+    next_round = (round_idx + (1 if raw_next >= n_kw else 0)) % 12
+    print(f"[bilibili_scout] Returning {len(candidates)} qualified creators (seeds={len(seed_mids)}, pre_skipped={pre_skipped}, next_cursor={next_cursor}, round={next_round}).", flush=True)
+    return candidates, next_cursor, next_round

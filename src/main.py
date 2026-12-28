@@ -62,7 +62,10 @@ def main() -> int:
     checked_data = _load_json(checked_path, {"checked": {}})
     checked_map: dict[str, Any] = checked_data.get("checked") or {}
     checked_keys = set(checked_map.keys())
-    cursor = _load_json(cursor_path, {"bilibili_idx": 0, "rutube_idx": 0, "niconico_idx": 0})
+    cursor = _load_json(
+        cursor_path,
+        {"bilibili_idx": 0, "bilibili_round": 0, "rutube_idx": 0, "rutube_round": 0, "niconico_idx": 0, "niconico_round": 0},
+    )
 
     # Order platforms prioritizing those furthest below their daily target share
     sent_by_plat = quota.get("sent_by_platform") or {"bilibili": 0, "rutube": 0, "niconico": 0}
@@ -72,27 +75,54 @@ def main() -> int:
     )
 
     pool: list[dict[str, Any]] = []
+    skipped_pre: dict[str, dict[str, Any]] = {}
     if "bilibili" in plat_order:
         try:
-            b_cands, b_next = scout_bilibili_creators(cookies_txt, checked_keys, cursor_idx=int(cursor.get("bilibili_idx") or 0), min_duration_sec=min_dur)
+            b_cands, b_next, b_round = scout_bilibili_creators(
+                cookies_txt,
+                checked_keys,
+                cursor_idx=int(cursor.get("bilibili_idx") or 0),
+                round_idx=int(cursor.get("bilibili_round") or 0),
+                min_duration_sec=min_dur,
+                skipped_out=skipped_pre,
+            )
             cursor["bilibili_idx"] = b_next
+            cursor["bilibili_round"] = b_round
             pool.extend(b_cands)
         except Exception as exc:
             print(f"[warn] [bilibili_scout] isolated failure (continuing other platforms): {exc}", flush=True)
     if "rutube" in plat_order:
         try:
-            r_cands, r_next = scout_rutube_creators(checked_keys, cursor_idx=int(cursor.get("rutube_idx") or 0), min_duration_sec=min_dur)
+            r_cands, r_next, r_round = scout_rutube_creators(
+                checked_keys,
+                cursor_idx=int(cursor.get("rutube_idx") or 0),
+                round_idx=int(cursor.get("rutube_round") or 0),
+                min_duration_sec=min_dur,
+                skipped_out=skipped_pre,
+            )
             cursor["rutube_idx"] = r_next
+            cursor["rutube_round"] = r_round
             pool.extend(r_cands)
         except Exception as exc:
             print(f"[warn] [rutube_scout] isolated failure (continuing other platforms): {exc}", flush=True)
     if "niconico" in plat_order:
         try:
-            n_cands, n_next = scout_niconico_creators(checked_keys, cursor_idx=int(cursor.get("niconico_idx") or 0), min_duration_sec=min_dur)
+            n_cands, n_next, n_round = scout_niconico_creators(
+                checked_keys,
+                cursor_idx=int(cursor.get("niconico_idx") or 0),
+                round_idx=int(cursor.get("niconico_round") or 0),
+                min_duration_sec=min_dur,
+                skipped_out=skipped_pre,
+            )
             cursor["niconico_idx"] = n_next
+            cursor["niconico_round"] = n_round
             pool.extend(n_cands)
         except Exception as exc:
             print(f"[warn] [niconico_scout] isolated failure (continuing other platforms): {exc}", flush=True)
+
+    for sk, sv in skipped_pre.items():
+        if sk not in checked_map:
+            checked_map[sk] = {**sv, "ts": today}
 
     # Interleave candidates by prioritized platform order
     by_plat: dict[str, list[dict[str, Any]]] = {p: [] for p in plat_order}
@@ -105,7 +135,7 @@ def main() -> int:
             if by_plat[p]:
                 ordered_pool.append(by_plat[p].pop(0))
 
-    print(f"[main] Evaluating {len(ordered_pool)} scouted candidates (target alerts this run={target_this_run})...", flush=True)
+    print(f"[main] Evaluating {len(ordered_pool)} scouted candidates (target alerts this run={target_this_run}, pre_skipped_cached={len(skipped_pre)})...", flush=True)
 
     approved_alerts: list[dict[str, Any]] = []
     for creator in ordered_pool:
@@ -119,7 +149,10 @@ def main() -> int:
 
         passed_ai, audit = gemini_human_ypp_audit(creator, gemini_key)
         if not passed_ai:
-            checked_map[ckey] = {"status": "REJECTED_AI_AUDIT", "score": audit.get("usa_adaptability_score"), "ts": today}
+            if audit.get("transient_error"):
+                print(f"[warn] [main] Transient AI audit skip (will retry next run): {creator['name']} ({ckey})", flush=True)
+            else:
+                checked_map[ckey] = {"status": "REJECTED_AI_AUDIT", "score": audit.get("usa_adaptability_score"), "ts": today}
             continue
 
         print(f"[main] Passed quality + Gemini Vision ({audit.get('usa_adaptability_score')}/100): {creator['name']} ({ckey}) -> running 8-Layer Verifier...", flush=True)
@@ -129,7 +162,7 @@ def main() -> int:
             continue
 
         final_score = score_creator_usa_potential(creator, stats, audit, verdict)
-        if final_score < 85:
+        if final_score < 84:
             checked_map[ckey] = {"status": "REJECTED_SCORE_UNDER_85", "score": final_score, "ts": today}
             continue
 

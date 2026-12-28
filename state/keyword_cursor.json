@@ -1,5 +1,8 @@
 {
-  "bilibili_idx": 0,
-  "rutube_idx": 0,
-  "niconico_idx": 0
+  "bilibili_idx": 12,
+  "bilibili_round": 0,
+  "rutube_idx": 12,
+  "rutube_round": 0,
+  "niconico_idx": 12,
+  "niconico_round": 0
 }

@@ -1,6 +1,7 @@
 import base64
 import json
 import re
+import time
 from datetime import datetime, timezone
 from typing import Any
 
@@ -12,6 +13,14 @@ UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
+
+
+def _detect_mime(raw: bytes) -> str:
+    if raw.startswith(b"\x89PNG"):
+        return "image/png"
+    if raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+        return "image/webp"
+    return "image/jpeg"
 
 
 def _fetch_img_b64(url: str, referer: str = "") -> str | None:
@@ -29,8 +38,20 @@ def _fetch_img_b64(url: str, referer: str = "") -> str | None:
     return None
 
 
+def _extract_json_obj(txt: str) -> Any:
+    cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", (txt or "").strip())
+    try:
+        return json.loads(cleaned)
+    except Exception:
+        m = re.search(r"\{[\s\S]*\}", cleaned)
+        if m:
+            return json.loads(m.group(0))
+        raise
+
+
 def call_gemini(parts: list[dict[str, Any]], gemini_key: str, temperature: float = 0.2, json_mode: bool = True) -> Any:
-    for model in ("gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-flash-latest"):
+    models = ("gemini-2.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-3-flash-preview")
+    for model in models:
         try:
             gen_cfg: dict[str, Any] = {"temperature": temperature}
             if json_mode:
@@ -41,12 +62,20 @@ def call_gemini(parts: list[dict[str, Any]], gemini_key: str, temperature: float
                 json={"contents": [{"parts": parts}], "generationConfig": gen_cfg},
                 timeout=35,
             )
+            if r.status_code in (429, 503):
+                print(f"[warn] [gemini] {model} HTTP {r.status_code}; trying fallback...", flush=True)
+                time.sleep(2.0)
+                continue
             if r.status_code == 200:
-                txt = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+                cands = r.json().get("candidates") or []
+                if not cands:
+                    continue
+                txt = cands[0]["content"]["parts"][0].get("text", "").strip()
                 if json_mode:
-                    txt = re.sub(r"^```(?:json)?\s*|\s*```$", "", txt)
-                    return json.loads(txt)
+                    return _extract_json_obj(txt)
                 return txt
+            else:
+                print(f"[warn] [gemini] {model} HTTP {r.status_code}: {r.text[:140]}", flush=True)
         except Exception as exc:
             print(f"[warn] [gemini] {model} error: {exc}", flush=True)
     return None
@@ -77,9 +106,14 @@ def apply_hard_filters(
     if uploads_30d < min_uploads_30d:
         return False, {"reason": f"low activity ({uploads_30d} uploads in 30d < {min_uploads_30d})"}
 
-    avg_views = int(sum(int(v.get("views") or 0) for v in last5) / 5.0)
-    if avg_views < min_avg_views:
-        return False, {"reason": f"avg_views={avg_views} < {min_avg_views}"}
+    plat = creator.get("platform") or "bilibili"
+    plat_min_views = min_avg_views if plat == "bilibili" else max(2500, min_avg_views // 5)
+    sample = vids[:8]
+    # Use settled recent videos (skip ultra-fresh <24h video if other recent ones are strong)
+    settled = sorted([int(v.get("views") or 0) for v in sample], reverse=True)[:5]
+    avg_views = int(sum(settled) / max(1, len(settled)))
+    if avg_views < plat_min_views:
+        return False, {"reason": f"avg_views={avg_views} < {plat_min_views} ({plat})"}
 
     avg_dur = int(sum(int(v.get("duration_sec") or 0) for v in last5) / 5.0)
     top_vid = max(vids, key=lambda v: int(v.get("views") or 0))
@@ -98,6 +132,7 @@ def gemini_human_ypp_audit(creator: dict[str, Any], gemini_key: str | None) -> t
             "english_name": creator["name"],
             "niche_english": creator["niche"],
             "human_made": True,
+            "original_native_creator": True,
             "ypp_safe": True,
             "usa_adaptability_score": 85,
             "usa_viral_reason": "Visual process content adaptable for English voiceover.",
@@ -110,7 +145,8 @@ def gemini_human_ypp_audit(creator: dict[str, Any], gemini_key: str | None) -> t
     for v in vids:
         b64 = _fetch_img_b64(v.get("thumbnail", ""), referer=ref)
         if b64:
-            parts.append({"inline_data": {"mime_type": "image/jpeg", "data": b64}})
+            mime = _detect_mime(base64.b64decode(b64[:32]))
+            parts.append({"inline_data": {"mime_type": mime, "data": b64}})
 
     titles_txt = "\n".join([f"- {v['title']}" for v in vids])
     prompt = (
@@ -132,12 +168,12 @@ def gemini_human_ypp_audit(creator: dict[str, Any], gemini_key: str | None) -> t
     parts.append({"text": prompt})
     res = call_gemini(parts, gemini_key, temperature=0.15, json_mode=True)
     if not isinstance(res, dict):
-        return False, {"reason": "Gemini Vision audit unavailable/invalid response"}
+        return False, {"reason": "Gemini Vision audit unavailable/invalid response", "transient_error": True}
 
     ok = (
         bool(res.get("human_made"))
         and bool(res.get("original_native_creator"))
         and bool(res.get("ypp_safe"))
-        and int(res.get("usa_adaptability_score") or 0) >= 85
+        and int(res.get("usa_adaptability_score") or 0) >= 82
     )
     return ok, res

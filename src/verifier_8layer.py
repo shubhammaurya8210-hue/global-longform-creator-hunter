@@ -304,7 +304,7 @@ def _layer2_3_text_search(creator: dict[str, Any], audit: dict[str, Any], gemini
 
 
 # ---------------- LAYER 4, 5, 6: Yandex + Google Lens + Bing Reverse Image Search ----------------
-def _yandex_reverse_search(page: Page, image_path: Path) -> list[str]:
+def _yandex_reverse_search(page: Page, image_path: Path) -> list[tuple[str, bool]]:
     """Upload image to Yandex CBIR & extract CbirSites + high-signal CbirSimilar YouTube/FB URLs."""
     try:
         if not page.url.startswith("https://yandex.com/images"):
@@ -329,7 +329,8 @@ def _yandex_reverse_search(page: Page, image_path: Path) -> list[str]:
         if not cbir_id or not orig_url:
             return []
 
-        collected: list[str] = []
+        tagged: list[tuple[str, bool]] = []
+        seen_k: set[str] = set()
         for tab in ("sites", "similar"):
             res_url = (
                 "https://yandex.com/images/search?rpt=imageview"
@@ -342,8 +343,13 @@ def _yandex_reverse_search(page: Page, image_path: Path) -> list[str]:
             hrefs = page.evaluate(
                 "() => Array.from(document.querySelectorAll('[class*=\"CbirSites\"] a[href], [class*=\"CbirSimilar\"] a[href], a[href*=\"youtube.com\"], a[href*=\"youtu.be\"], a[href*=\"facebook.com\"]')).map(a => a.href)"
             )
-            collected.extend(hrefs[:18] if tab == "similar" else hrefs)
-        return _extract_social_urls(collected)
+            raw_list = hrefs[:14] if tab == "similar" else hrefs
+            for su in _extract_social_urls(raw_list):
+                k = _norm_social_key(su)
+                if k not in seen_k:
+                    seen_k.add(k)
+                    tagged.append((su, tab == "similar"))
+        return tagged
     except Exception as exc:
         print(f"  [warn] Yandex reverse error: {exc}", flush=True)
         return []
@@ -606,11 +612,14 @@ def _layer7_gemini_same_creator(
     )
     parts.append({"text": prompt})
     res = call_gemini(parts, gemini_key, temperature=0.1, json_mode=True)
+    is_similar_only = "Yandex Similar" in cand_meta.get("source", "")
+    min_conf = 78 if is_similar_only else 60
     if isinstance(res, dict):
         same = str(res.get("verdict") or "").upper() == "SAME_CREATOR"
         conf = int(res.get("confidence") or 0)
-        return (same and conf >= 60), conf
-    return is_exact_visual, 75 if is_exact_visual else 0
+        return (same and conf >= min_conf), conf
+    strict_exact = is_exact_visual and not is_similar_only
+    return strict_exact, (75 if strict_exact else 0)
 
 
 def _serpapi_google_lens_final_gate(
@@ -748,12 +757,13 @@ def verify_creator_8layer(
             Stealth().apply_stealth_sync(lpage)
 
             for tag, img_p, pub_url in img_tasks:
-                for u in _yandex_reverse_search(ypage, img_p):
+                for u, is_sim in _yandex_reverse_search(ypage, img_p):
                     yandex_hits += 1
                     k = _norm_social_key(u)
                     if k not in seen_keys:
                         seen_keys.add(k)
-                        visual_cands.append({"source": f"{tag} Yandex", "url": u})
+                        lbl = f"{tag} Yandex Similar" if is_sim else f"{tag} Yandex"
+                        visual_cands.append({"source": lbl, "url": u})
                 if not lens_blocked:
                     ghits, is_blk = _google_lens_reverse_search(lpage, img_p, pub_url)
                     if is_blk:
@@ -821,6 +831,8 @@ def verify_creator_8layer(
         ch_url = m.get("channel_url") or m["url"]
         last_ts = _check_channel_last_upload_ts(ch_url, pre_ts=int(m.get("latest_upload_ts") or 0))
         if last_ts == 0:
+            if "Yandex Similar" in m.get("source", "") and int(m.get("confidence") or 0) < 85:
+                continue
             print(f"  [8Layer] VERDICT=REJECTED_ACTIVE_YT_FB (unknown date on {m['url']})", flush=True)
             return {
                 "status": "REJECTED_ACTIVE_YT_FB",

@@ -93,28 +93,19 @@ def _fetch_rutube_profile(author_id: str, hdr: dict[str, str]) -> dict[str, str]
     return {"name": "", "bio": "", "avatar_url": ""}
 
 
-def _passes_quick_stats(vids: list[dict[str, Any]], min_dur: int, min_u30: int, min_views: int) -> bool:
-    if len(vids) < 5:
-        return False
-    last5 = vids[:5]
-    if sum(1 for v in last5 if int(v.get("duration_sec") or 0) >= min_dur) < 4:
-        return False
-    cutoff_30d = int(time.time()) - 30 * 86400
-    if sum(1 for v in vids if int(v.get("created_ts") or 0) >= cutoff_30d) < min_u30:
-        return False
-    if sum(int(v.get("views") or 0) for v in last5) / 5.0 < min_views:
-        return False
-    return True
+from ..quality_filter import apply_hard_filters
 
 
 def scout_rutube_creators(
     checked_keys: set[str],
     cursor_idx: int = 0,
-    keywords_per_run: int = 3,
+    round_idx: int = 0,
+    keywords_per_run: int = 4,
     max_candidates: int = 10,
     min_duration_sec: int = 120,
-) -> tuple[list[dict[str, Any]], int]:
-    """Scout native Russian Rutube creators via search API + official category feeds fallback."""
+    skipped_out: dict[str, dict[str, Any]] | None = None,
+) -> tuple[list[dict[str, Any]], int, int]:
+    """Scout native Russian Rutube creators via search API + official category feeds across rotating pages."""
     min_u30 = int(os.environ.get("MIN_UPLOADS_LAST_30D", "5"))
     min_views = int(os.environ.get("MIN_AVG_VIEWS", "15000"))
     hdr = {
@@ -126,8 +117,10 @@ def scout_rutube_creators(
     seed_authors: dict[str, dict[str, Any]] = {}
     n_kw = len(RUTUBE_KEYWORDS)
     cutoff_45d = int(time.time()) - 45 * 86400
+    p1 = 1 + (round_idx * 2) % 8
+    pages = (p1, p1 + 1)
 
-    def _collect_items(items: list[dict[str, Any]], niche_label: str) -> None:
+    def _collect_items(items: list[dict[str, Any]], niche_label: str, min_seed_hits: int = 800) -> None:
         for v in items:
             au = v.get("author") or {}
             aid = str(au.get("id") or "").strip()
@@ -136,7 +129,7 @@ def scout_rutube_creators(
             dur = int(v.get("duration") or 0)
             hits = int(v.get("hits") or 0)
             cts = _parse_iso_ts(str(v.get("created_ts") or ""))
-            if not aid or f"rutube:{aid}" in checked_keys or dur < min_duration_sec or hits < 2500:
+            if not aid or f"rutube:{aid}" in checked_keys or dur < min_duration_sec or hits < min_seed_hits:
                 continue
             if EXCLUDED_CONTENT_RE.search(title) or not _has_russian(title):
                 continue
@@ -152,10 +145,10 @@ def scout_rutube_creators(
                     "seed_hits": hits,
                 }
 
-    # 1. Try search API first
+    # 1. Search API with rotating pages
     for step in range(keywords_per_run):
         kw, niche = RUTUBE_KEYWORDS[(cursor_idx + step) % n_kw]
-        for page in (1, 2):
+        for page in pages:
             try:
                 resp = requests.get(
                     "https://rutube.ru/api/search/video/",
@@ -169,17 +162,18 @@ def scout_rutube_creators(
                 res = (resp.json() or {}).get("results") or []
                 if not res:
                     break
-                _collect_items(res, niche)
+                _collect_items(res, niche, min_seed_hits=800)
             except Exception as exc:
                 print(f"[warn] [rutube] search error ({kw} p={page}): {exc}", flush=True)
-            time.sleep(random.uniform(1.8, 2.8))
+            time.sleep(random.uniform(1.5, 2.4))
 
-    # 2. Official Rutube Category API fallback (reliable even when search index returns 0 on US cloud IPs)
-    if len(seed_authors) < 10:
+    # 2. Official Rutube Category API (accept lower fresh seed hits so active channels still qualify on full history)
+    if len(seed_authors) < 15:
         n_cat = len(RUTUBE_CATEGORIES)
+        cat_p = 1 + (round_idx * 2) % 10
         for step in range(keywords_per_run):
             cat_id, niche = RUTUBE_CATEGORIES[(cursor_idx + step) % n_cat]
-            for page in (1, 2):
+            for page in (cat_p, cat_p + 1):
                 try:
                     resp = requests.get(
                         f"https://rutube.ru/api/video/category/{cat_id}/",
@@ -194,35 +188,46 @@ def scout_rutube_creators(
                     print(f"[info] [rutube_cat] cat={cat_id} p={page} results={len(res)}", flush=True)
                     if not res:
                         break
-                    _collect_items(res, niche)
+                    _collect_items(res, niche, min_seed_hits=100)
                 except Exception as exc:
                     print(f"[warn] [rutube_cat] error (cat={cat_id}): {exc}", flush=True)
-                time.sleep(random.uniform(1.8, 2.8))
+                time.sleep(random.uniform(1.5, 2.4))
 
     sorted_seeds = sorted(seed_authors.values(), key=lambda x: (x["is_recent"], x["seed_hits"]), reverse=True)
     candidates: list[dict[str, Any]] = []
     pre_skipped = 0
-    for meta in sorted_seeds[:45]:
+    for meta in sorted_seeds[:36]:
         if len(candidates) >= max_candidates:
             break
         aid = meta["uid"]
+        ckey = f"rutube:{aid}"
         vids = _fetch_rutube_person_videos(aid, hdr)
-        if not _passes_quick_stats(vids, min_duration_sec, min_u30, min_views):
+        ok_stats, st_reason = apply_hard_filters(
+            {"name": meta["name"], "bio": "", "platform": "rutube", "videos": vids},
+            min_duration_sec=min_duration_sec,
+            min_uploads_30d=min_u30,
+            min_avg_views=min_views,
+        )
+        if not ok_stats:
             pre_skipped += 1
-            time.sleep(random.uniform(0.8, 1.5))
+            if skipped_out is not None and vids:
+                skipped_out[ckey] = {"status": "REJECTED_FILTER", "reason": st_reason.get("reason", "prefilter")}
+            time.sleep(random.uniform(0.7, 1.3))
             continue
         prof = _fetch_rutube_profile(aid, hdr)
         name = prof["name"] or meta["name"]
         bio = prof["bio"]
         avatar = prof["avatar_url"] or meta["avatar_url"]
         if sum(1 for v in vids[:5] if _has_russian(v["title"])) < 3:
+            if skipped_out is not None:
+                skipped_out[ckey] = {"status": "REJECTED_FILTER", "reason": "non-russian titles"}
             continue
         candidates.append(
             {
                 "platform": "rutube",
                 "platform_label": "🇷🇺 Rutube",
                 "uid": aid,
-                "creator_key": f"rutube:{aid}",
+                "creator_key": ckey,
                 "name": name,
                 "bio": bio,
                 "avatar_url": avatar,
@@ -231,8 +236,10 @@ def scout_rutube_creators(
                 "videos": vids[:10],
             }
         )
-        time.sleep(random.uniform(1.0, 1.8))
+        time.sleep(random.uniform(0.9, 1.5))
 
-    next_cursor = (cursor_idx + keywords_per_run) % n_kw
-    print(f"[rutube_scout] Returning {len(candidates)} qualified creators (seeds={len(seed_authors)}, pre_skipped={pre_skipped}, next_cursor={next_cursor}).", flush=True)
-    return candidates, next_cursor
+    raw_next = cursor_idx + keywords_per_run
+    next_cursor = raw_next % n_kw
+    next_round = (round_idx + (1 if raw_next >= n_kw else 0)) % 12
+    print(f"[rutube_scout] Returning {len(candidates)} qualified creators (seeds={len(seed_authors)}, pre_skipped={pre_skipped}, next_cursor={next_cursor}, round={next_round}).", flush=True)
+    return candidates, next_cursor, next_round

@@ -619,51 +619,6 @@
       ],
       "ts": "2026-12-26"
     },
-    "rutube:23475136": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-26"
-    },
-    "bilibili:3493114834585984": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-26"
-    },
-    "bilibili:386184914": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-26"
-    },
-    "bilibili:382375531": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-26"
-    },
-    "bilibili:1563385862": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-26"
-    },
-    "bilibili:15874359": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-26"
-    },
-    "bilibili:3691009347160188": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-26"
-    },
-    "bilibili:480878656": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-26"
-    },
-    "bilibili:3494360247175408": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-26"
-    },
     "bilibili:1320937503": {
       "status": "REJECTED_FILTER",
       "reason": "excluded genre/compilation/gaming/recap keyword",
@@ -712,11 +667,6 @@
       ],
       "ts": "2026-12-26"
     },
-    "bilibili:3494350591887746": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-26"
-    },
     "bilibili:138780964": {
       "status": "REJECTED_FILTER",
       "reason": "excluded genre/compilation/gaming/recap keyword",
@@ -740,21 +690,6 @@
         "https://www.youtube.com/watch?v=T6rbvmyvOJY",
         "https://www.youtube.com/watch?v=vcm4aMldmXg"
       ],
-      "ts": "2026-12-26"
-    },
-    "bilibili:553624778": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-26"
-    },
-    "bilibili:456869112": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-26"
-    },
-    "bilibili:3493267622594954": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
       "ts": "2026-12-26"
     },
     "bilibili:308893894": {
@@ -783,21 +718,6 @@
       ],
       "ts": "2026-12-26"
     },
-    "bilibili:3461581595740512": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-26"
-    },
-    "bilibili:36166023": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-26"
-    },
-    "bilibili:3690970482739481": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-27"
-    },
     "bilibili:267599661": {
       "status": "REJECTED_ACTIVE_YT_FB",
       "matched": [
@@ -808,51 +728,6 @@
         "https://www.youtube.com/watch?app=desktop&v=N_y6-Mvz6sI",
         "https://www.youtube.com/watch?v=Mr-uRDLTPn4"
       ],
-      "ts": "2026-12-27"
-    },
-    "bilibili:1044393410": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-27"
-    },
-    "bilibili:35892284": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-27"
-    },
-    "bilibili:8372353": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-27"
-    },
-    "bilibili:18937162": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-27"
-    },
-    "bilibili:477137495": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-27"
-    },
-    "bilibili:471278344": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-27"
-    },
-    "bilibili:30819051": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-27"
-    },
-    "bilibili:3546589056469434": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
-      "ts": "2026-12-27"
-    },
-    "bilibili:453861697": {
-      "status": "REJECTED_AI_AUDIT",
-      "score": null,
       "ts": "2026-12-27"
     },
     "bilibili:3690975752882453": {
@@ -928,11 +803,6 @@
         "https://www.youtube.com/channel/UCri9MSSkAaOw7JeSLN8Ptzg?utm_medium=organic&utm_source=yandexsmartcamera"
       ],
       "ts": "2026-12-27"
-    },
-    "bilibili:3707021035571216": {
-      "status": "REJECTED_SCORE_UNDER_85",
-      "score": 77,
-      "ts": "2026-12-28"
     },
     "bilibili:3070996": {
       "status": "REJECTED_ACTIVE_YT_FB",
