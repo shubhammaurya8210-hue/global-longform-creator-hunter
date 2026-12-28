@@ -55,6 +55,7 @@ def _norm_social_key(url: str) -> str:
 def _extract_social_urls(raw_urls: list[str]) -> list[str]:
     out: list[str] = []
     seen: set[str] = set()
+    allowed_hosts = ("youtube.com", "youtu.be", "img.youtube.com", "i.ytimg.com", "facebook.com", "fb.watch", "fb.com")
     for u in raw_urls:
         if not u:
             continue
@@ -64,8 +65,17 @@ def _extract_social_urls(raw_urls: list[str]) -> list[str]:
                 u = qs["q"][0]
             elif qs.get("url"):
                 u = qs["url"][0]
+        parsed = urllib.parse.urlparse(u.strip())
+        host = parsed.netloc.split(":")[0].lower()
+        if not host or not any(host == d or host.endswith("." + d) for d in allowed_hosts):
+            continue
+        if host in ("img.youtube.com", "i.ytimg.com"):
+            m_vi = re.search(r"/vi(?:_webp)?/([A-Za-z0-9_-]{11})/", parsed.path)
+            if not m_vi:
+                continue
+            u = f"https://www.youtube.com/watch?v={m_vi.group(1)}"
         low = u.lower()
-        if any(d in low for d in SOCIAL_DOMAINS) and not any(ig in low for ig in IGNORE_PATHS):
+        if not any(ig in low for ig in IGNORE_PATHS):
             clean = u.split("&ved=")[0].split("&usg=")[0].split("&utm_medium=")[0].strip()
             k = _norm_social_key(clean)
             if k not in seen:
@@ -505,23 +515,37 @@ def _read_yt_feed_latest(cid: str) -> dict[str, Any]:
     out: dict[str, Any] = {"latest_ts": 0, "latest_vid": "", "latest_title": "", "thumb": ""}
     if not cid:
         return out
+    for attempt in range(2):
+        try:
+            feed = requests.get(f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}", timeout=12)
+            if feed.status_code == 200:
+                entries = re.findall(r"<entry>(.*?)</entry>", feed.text, re.DOTALL)
+                for ent in entries:
+                    pm = re.search(r"<published>([^<]+)</published>", ent)
+                    vm = re.search(r"<yt:videoId>([^<]+)</yt:videoId>", ent)
+                    tm = re.search(r"<title>([^<]+)</title>", ent)
+                    ts = int(datetime.fromisoformat(pm.group(1)).timestamp()) if pm else 0
+                    if ts > out["latest_ts"]:
+                        vid = vm.group(1) if vm else ""
+                        out["latest_ts"] = ts
+                        out["latest_vid"] = vid
+                        out["latest_title"] = tm.group(1) if tm else ""
+                        if vid:
+                            out["thumb"] = f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
+                if out["latest_ts"] > 0:
+                    return out
+        except Exception:
+            pass
+        if attempt == 0:
+            time.sleep(1.2)
     try:
-        feed = requests.get(f"https://www.youtube.com/feeds/videos.xml?channel_id={cid}", timeout=12)
-        if feed.status_code != 200:
-            return out
-        entries = re.findall(r"<entry>(.*?)</entry>", feed.text, re.DOTALL)
-        for ent in entries:
-            pm = re.search(r"<published>([^<]+)</published>", ent)
-            vm = re.search(r"<yt:videoId>([^<]+)</yt:videoId>", ent)
-            tm = re.search(r"<title>([^<]+)</title>", ent)
-            ts = int(datetime.fromisoformat(pm.group(1)).timestamp()) if pm else 0
+        r = requests.get(f"https://www.youtube.com/channel/{cid}/videos", headers={"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"}, timeout=12)
+        for vid, pub_txt in re.findall(r'"videoId":"([A-Za-z0-9_-]{11})".*?"publishedTimeText":\{"simpleText":"([^"]+)"\}', r.text)[:3]:
+            ts = _parse_relative_age_ts(pub_txt)
             if ts > out["latest_ts"]:
-                vid = vm.group(1) if vm else ""
                 out["latest_ts"] = ts
                 out["latest_vid"] = vid
-                out["latest_title"] = tm.group(1) if tm else ""
-                if vid:
-                    out["thumb"] = f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
+                out["thumb"] = f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg"
     except Exception:
         pass
     return out
@@ -589,10 +613,12 @@ def _layer7_gemini_same_creator(
     cand_b64 = _fetch_img_b64(cand_meta.get("thumb") or "")
     is_exact_visual = any(k in cand_meta.get("source", "") for k in ("Layer 1", "Layer 4", "Layer 5", "Layer 6"))
     if not gemini_key or not cand_b64:
-        # Without thumbnail, confirm if text search clearly matches creator name or top title
+        # Without thumbnail, only confirm direct bio URL or exact creator name + active video date match
+        if "Layer 1" in cand_meta.get("source", ""):
+            return True, 85
         c_blob = f"{cand_meta.get('channel','')} {cand_meta.get('title','')}".lower()
-        name_hit = creator["name"].lower() in c_blob
-        return (is_exact_visual or name_hit), (85 if (is_exact_visual or name_hit) else 0)
+        name_hit = len(creator["name"].strip()) >= 3 and creator["name"].lower() in c_blob and int(cand_meta.get("latest_upload_ts") or 0) > 0
+        return name_hit, (80 if name_hit else 0)
 
     parts: list[dict[str, Any]] = [{"inline_data": {"mime_type": "image/jpeg", "data": b}} for b in source_imgs_b64[:3]]
     parts.append({"inline_data": {"mime_type": "image/jpeg", "data": cand_b64}})

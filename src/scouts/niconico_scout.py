@@ -107,35 +107,40 @@ def scout_niconico_creators(
     seed_uids: dict[str, dict[str, Any]] = {}
     n_kw = len(NICONICO_KEYWORDS)
     cutoff_45d = int(time.time()) - 45 * 86400
+    cutoff_30d_iso = datetime.fromtimestamp(int(time.time()) - 30 * 86400, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%S+00:00")
     offset = (round_idx * 40) % 240
 
     for step in range(keywords_per_run):
         kw, niche = NICONICO_KEYWORDS[(cursor_idx + step) % n_kw]
         for sort_key, lim in (("-startTime", 60), ("-viewCounter", 40)):
             try:
+                q_params: dict[str, Any] = {
+                    "q": kw,
+                    "targets": "title,tags",
+                    "fields": "contentId,title,userId,viewCounter,lengthSeconds,startTime,thumbnailUrl",
+                    "filters[lengthSeconds][gte]": min_duration_sec,
+                    "_sort": sort_key,
+                    "_offset": offset,
+                    "_limit": lim,
+                }
+                if sort_key == "-startTime":
+                    q_params["filters[startTime][gte]"] = cutoff_30d_iso
                 r = requests.get(
                     SNAP_URL,
-                    params={
-                        "q": kw,
-                        "targets": "title,tags",
-                        "fields": "contentId,title,userId,viewCounter,lengthSeconds,startTime,thumbnailUrl",
-                        "filters[lengthSeconds][gte]": min_duration_sec,
-                        "_sort": sort_key,
-                        "_offset": offset,
-                        "_limit": lim,
-                    },
+                    params=q_params,
                     headers={"User-Agent": "GlobalCreatorHunter/1.0"},
                     timeout=15,
                 )
                 if r.status_code != 200:
                     continue
+                min_seed_views = 100 if sort_key == "-startTime" else 1000
                 for v in r.json().get("data") or []:
                     uid = str(v.get("userId") or "").strip()
                     title = str(v.get("title") or "").strip()
                     cid = str(v.get("contentId") or "").strip()
                     views = int(v.get("viewCounter") or 0)
                     sts = _parse_iso_ts(str(v.get("startTime") or ""))
-                    if not uid or not cid or f"niconico:{uid}" in checked_keys or views < 1000:
+                    if not uid or not cid or f"niconico:{uid}" in checked_keys or views < min_seed_views:
                         continue
                     if EXCLUDED_CONTENT_RE.search(title) or not _has_japanese(title):
                         continue

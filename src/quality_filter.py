@@ -50,7 +50,7 @@ def _extract_json_obj(txt: str) -> Any:
 
 
 def call_gemini(parts: list[dict[str, Any]], gemini_key: str, temperature: float = 0.2, json_mode: bool = True) -> Any:
-    models = ("gemini-2.5-flash", "gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-3-flash-preview")
+    models = ("gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-flash-latest")
     for model in models:
         try:
             gen_cfg: dict[str, Any] = {"temperature": temperature}
