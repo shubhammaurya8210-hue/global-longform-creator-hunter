@@ -928,6 +928,39 @@
         "https://www.youtube.com/channel/UCri9MSSkAaOw7JeSLN8Ptzg?utm_medium=organic&utm_source=yandexsmartcamera"
       ],
       "ts": "2026-12-27"
+    },
+    "bilibili:3707021035571216": {
+      "status": "REJECTED_SCORE_UNDER_85",
+      "score": 77,
+      "ts": "2026-12-28"
+    },
+    "bilibili:3070996": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/channel/UC4p6VCir9d3dkJUu89c0m9A",
+        "https://www.youtube.com/@boss_zhang",
+        "https://www.youtube.com/channel/UC4FTGDMXJ4irdjrKNfOMXgA",
+        "https://www.youtube.com/channel/UCLsydztUihhNlsNNLpjsR2g",
+        "https://www.youtube.com/channel/UCI4BN3hwmFbZO95VQOXLTcw",
+        "https://www.youtube.com/channel/UC0O1yrwWcS-o2YuSaNLakiA",
+        "https://img.youtube.com/vi/kZykiHLIwuc/0.jpg",
+        "https://www.youtube.com/watch?v=D7FWkvACOn4",
+        "https://www.youtube.com/watch?v=7Rs_7Yw4pME"
+      ],
+      "ts": "2026-12-28"
+    },
+    "bilibili:427494870": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/channel/UCQfZTP4JGUhat4CtgZwkvlQ",
+        "https://www.youtube.com/@硬核拆解-g1r",
+        "https://www.youtube.com/@Handanxie",
+        "https://www.facebook.com/public/硬核拆解-bgm/",
+        "https://www.youtube.com/user/Handanxie/videos?utm_medium=organic&utm_source=yandexsmartcamera",
+        "https://www.youtube.com/user/Handanxie/playlists?disable_polymer=1",
+        "https://www.youtube.com/v/dzjekYPvnUs?utm_medium=organic&utm_source=yandexsmartcamera"
+      ],
+      "ts": "2026-12-28"
     }
   }
 }
