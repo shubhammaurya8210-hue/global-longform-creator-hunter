@@ -8165,6 +8165,399 @@
         "https://www.youtube.com/channel/UCulFhrW_YCwkq_BP16C82mA"
       ],
       "ts": "2026-12-30"
+    },
+    "bilibili:3690978573551958": {
+      "status": "REJECTED_FILTER",
+      "reason": "avg_views=440 < 15000 (bilibili)",
+      "ts": "2026-12-31"
+    },
+    "bilibili:336518697": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 1/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "bilibili:1529741972": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 0/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "bilibili:29373131": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (2 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "bilibili:406571980": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "bilibili:1986763215": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "bilibili:415485100": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "bilibili:1413875619": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "bilibili:1737250742": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "bilibili:492046446": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 1/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "bilibili:11718401": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (3 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "bilibili:453069843": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 3/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "bilibili:1451754635": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "bilibili:1926411079": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 3/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "bilibili:396046090": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "bilibili:476704454": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (4 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "bilibili:3537105403775193": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (2 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "bilibili:454143774": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (3 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "bilibili:1007043700": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (2 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "bilibili:3546933136197812": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 3/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "bilibili:568588287": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (4 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "bilibili:3546569280326210": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 3/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "bilibili:3546560837191944": {
+      "status": "REJECTED_FILTER",
+      "reason": "avg_views=963 < 15000 (bilibili)",
+      "ts": "2026-12-31"
+    },
+    "bilibili:1769298658": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "bilibili:671011280": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (1 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "bilibili:2033372532": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 0/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "bilibili:473837611": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 3/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "bilibili:1131799775": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 1/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "rutube:23466080": {
+      "status": "REJECTED_FILTER",
+      "reason": "avg_views=830 < 3000 (rutube)",
+      "ts": "2026-12-31"
+    },
+    "rutube:25942042": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 2/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "rutube:27058847": {
+      "status": "REJECTED_FILTER",
+      "reason": "avg_views=2346 < 3000 (rutube)",
+      "ts": "2026-12-31"
+    },
+    "rutube:61573250": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 3 videos fetched (<5)",
+      "ts": "2026-12-31"
+    },
+    "rutube:61058787": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 2/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "rutube:43310047": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 1/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "rutube:83549753": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 2/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "rutube:65672234": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 2/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "rutube:73033437": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 1/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "rutube:80677524": {
+      "status": "REJECTED_FILTER",
+      "reason": "avg_views=83 < 3000 (rutube)",
+      "ts": "2026-12-31"
+    },
+    "rutube:43025580": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 1/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "rutube:84468508": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 3 videos fetched (<5)",
+      "ts": "2026-12-31"
+    },
+    "rutube:24623773": {
+      "status": "REJECTED_FILTER",
+      "reason": "avg_views=488 < 3000 (rutube)",
+      "ts": "2026-12-31"
+    },
+    "rutube:76917323": {
+      "status": "REJECTED_FILTER",
+      "reason": "avg_views=106 < 3000 (rutube)",
+      "ts": "2026-12-31"
+    },
+    "rutube:30587255": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (2 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "rutube:24289881": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 2/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "rutube:24289410": {
+      "status": "REJECTED_FILTER",
+      "reason": "avg_views=555 < 3000 (rutube)",
+      "ts": "2026-12-31"
+    },
+    "rutube:25116485": {
+      "status": "REJECTED_FILTER",
+      "reason": "avg_views=111 < 3000 (rutube)",
+      "ts": "2026-12-31"
+    },
+    "rutube:36865102": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 1/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "niconico:2789932": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "niconico:712675": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "niconico:3033003": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "niconico:11277961": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "niconico:11734047": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "niconico:3579324": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (1 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "niconico:1029308": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 3/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "niconico:1146358": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2026-12-31"
+    },
+    "niconico:26622111": {
+      "status": "REJECTED_FILTER",
+      "reason": "excluded genre/compilation/gaming/recap keyword",
+      "ts": "2026-12-31"
+    },
+    "niconico:117774262": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 2/5 videos >= 120s",
+      "ts": "2026-12-31"
+    },
+    "bilibili:286124890": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/channel/UCYX0fipfPELuD-LSuZPgERA",
+        "https://www.youtube.com/channel/UCa0ah5bImdXB1_2REl76zEg",
+        "https://www.youtube.com/watch?v=C5_6V6aN7AQ"
+      ],
+      "ts": "2026-12-31"
+    },
+    "rutube:5896579": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/@georgikavkaz",
+        "https://youtu.be/nq4kQAcme-Y",
+        "https://youtu.be/NLYb65hsCmw",
+        "https://youtu.be/AC-RMffb2Ic",
+        "https://youtu.be/9kgVw7hEAEg",
+        "https://youtu.be/CO-93T9P_ek",
+        "https://youtu.be/hREaRXVqJQ0",
+        "https://youtu.be/zBSCM2qljUU",
+        "https://youtu.be/IDgiL0VPyGY",
+        "https://youtu.be/OUI3XvNQC3c",
+        "https://youtu.be/Fo3tliHW0XU",
+        "https://www.youtube.com/channel/UCHK357UDDmL6EMTb4YPE7ew",
+        "https://www.youtube.com/channel/UCA4cyaYaDP97beyHqBd2L5Q",
+        "https://www.youtube.com/channel/UCYTnwvrZ3MQFAk1LMsdmaVg",
+        "https://www.youtube.com/channel/UCnI7XMo2FvnSbg3hdEAFBqA/playlists",
+        "https://www.youtube.com/channel/UCLYCzbovV_6rdtfsqEjc5UA",
+        "https://www.youtube.com/channel/UCJw-t2mKUkoMHs8fOnE9dtg",
+        "https://www.youtube.com/@GEORGYKAVKAZLife",
+        "https://www.youtube.com/watch?v=2uLZ2Q5jvG0",
+        "https://www.youtube.com/watch?v=Nk5hIaxXQl8",
+        "https://www.youtube.com/watch?v=TKU8kMzXQK0"
+      ],
+      "ts": "2026-12-31"
+    },
+    "bilibili:1582757648": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": 88,
+      "ts": "2026-12-31"
+    },
+    "bilibili:174949313": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/channel/UCFOwwziAvTlb-CrRDXG1nSA",
+        "https://www.youtube.com/@ajunxianbuzhu",
+        "https://www.youtube.com/channel/UCO6FfAReyDmJprvj_vVCINQ",
+        "https://www.youtube.com/watch?v=IldO69xlkJ4",
+        "https://www.youtube.com/watch?v=-YWsuAVna78",
+        "https://www.youtube.com/watch?v=5t4s8pb976Y",
+        "https://www.youtube.com/watch?v=R3b0sgkDzfo",
+        "https://www.youtube.com/watch?v=G25B1iRQ_OA",
+        "https://www.youtube.com/watch?v=SG-_qsSaE7w"
+      ],
+      "ts": "2026-12-31"
+    },
+    "bilibili:417298480": {
+      "status": "REJECTED_AI_AUDIT",
+      "score": 80,
+      "ts": "2026-12-31"
+    },
+    "bilibili:101229184": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/@dianxixiaoge9801?utm_medium=organic&utm_source=yandexsmartcamera",
+        "https://www.youtube.com/c/%E6%BB%87%E8%A5%BF%E5%B0%8F%E5%93%A5dianxixiaoge/channels?disable_polymer=1",
+        "https://www.youtube.com/watch?v=Zt3IA4JpM6o",
+        "https://www.youtube.com/watch?v=KZ-jBlRKCgQ",
+        "https://www.youtube.com/watch?v=J3XglO-j1Ig",
+        "https://www.youtube.com/watch?v=pX-j7Yz8bEI",
+        "https://www.youtube.com/watch?v=8GBT8TAu9cw",
+        "https://www.youtube.com/watch?v=0gI-6NBt420",
+        "https://www.youtube.com/watch?v=yj14MLgV6nA",
+        "https://www.youtube.com/watch?v=vjFzuLI1_ts"
+      ],
+      "ts": "2026-12-31"
+    },
+    "bilibili:480878656": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/watch?v=MWjDxKejpVk",
+        "https://www.youtube.com/watch?v=FClnPvHKQmw",
+        "https://www.youtube.com/watch?v=uDfkD2aGYpQ"
+      ],
+      "ts": "2026-12-31"
+    },
+    "bilibili:1615641697": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/watch?v=HN5sK-XrfMU",
+        "https://www.youtube.com/watch?v=q3AJ9kXbMLc",
+        "https://www.youtube.com/watch?v=xLkUTeo9RPc",
+        "https://www.youtube.com/watch?v=vpeySbEqJ5E",
+        "https://www.youtube.com/watch?v=MjcaWD2Z57o",
+        "https://www.youtube.com/watch?v=iKd691oWxn0",
+        "https://www.youtube.com/watch?v=QiGWtVFOgVw",
+        "https://www.youtube.com/watch?v=T7qMdxONgtE",
+        "https://www.youtube.com/watch?v=2s2ApqnVvfA",
+        "https://www.youtube.com/watch?v=k0_WTAb1cXg",
+        "https://www.youtube.com/watch?v=iAyCtmghFxk",
+        "https://www.youtube.com/watch?v=nQenRJNhR2Q",
+        "https://www.youtube.com/watch?v=Kyy9danbUrA",
+        "https://www.youtube.com/watch?v=tEytd4zIEhE",
+        "https://www.youtube.com/watch?v=kzthjEJHj3c",
+        "https://www.youtube.com/watch?v=Sue_A6ZOTpk"
+      ],
+      "ts": "2026-12-31"
     }
   }
 }
