@@ -14287,6 +14287,294 @@
         "https://www.youtube.com/watch?v=pNGZHdLgLo8"
       ],
       "ts": "2027-01-02"
+    },
+    "bilibili:1274097784": {
+      "status": "REJECTED_FILTER",
+      "reason": "avg_views=5795 < 15000 (bilibili)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:1615492901": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (4 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:3546647252437748": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:3494360450599286": {
+      "status": "REJECTED_FILTER",
+      "reason": "avg_views=14079 < 15000 (bilibili)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:3546594882358103": {
+      "status": "REJECTED_FILTER",
+      "reason": "avg_views=7321 < 15000 (bilibili)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:203438905": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 1/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "bilibili:3707001272011123": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 3/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "bilibili:3546666672064778": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:701829910": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:151464321": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 0/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "bilibili:170048104": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:12432857": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:509788415": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 0/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "bilibili:410600231": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 2/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "bilibili:491097800": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:1868652536": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:514651556": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 3/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "bilibili:3546935726180938": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 2/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "bilibili:1785238676": {
+      "status": "REJECTED_FILTER",
+      "reason": "avg_views=1336 < 15000 (bilibili)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:1351189981": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 1/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "bilibili:693192382": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 0/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "bilibili:1357805851": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 3/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "bilibili:403129287": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 1/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "bilibili:674066184": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:32437141": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:358269830": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 2/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "bilibili:576723631": {
+      "status": "REJECTED_FILTER",
+      "reason": "excluded genre/compilation/gaming/recap keyword",
+      "ts": "2027-01-02"
+    },
+    "bilibili:3493260093819171": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 3/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "bilibili:1099080439": {
+      "status": "REJECTED_FILTER",
+      "reason": "avg_views=809 < 15000 (bilibili)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:508958336": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (2 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:3546578025450129": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:12379882": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (4 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:3461581111298623": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 4 videos fetched (<5)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:276954883": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (3 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "rutube:78423138": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 1/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "rutube:35010219": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 0/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "rutube:64663539": {
+      "status": "REJECTED_FILTER",
+      "reason": "avg_views=50 < 3000 (rutube)",
+      "ts": "2027-01-02"
+    },
+    "niconico:11727018": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "niconico:21719347": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 2 videos fetched (<5)",
+      "ts": "2027-01-02"
+    },
+    "niconico:44790291": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "niconico:19761822": {
+      "status": "REJECTED_FILTER",
+      "reason": "excluded genre/compilation/gaming/recap keyword",
+      "ts": "2027-01-02"
+    },
+    "niconico:8431931": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "niconico:57015": {
+      "status": "REJECTED_FILTER",
+      "reason": "excluded genre/compilation/gaming/recap keyword",
+      "ts": "2027-01-02"
+    },
+    "niconico:3070609": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 3/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "niconico:35273719": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 3 videos fetched (<5)",
+      "ts": "2027-01-02"
+    },
+    "niconico:3525799": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 1/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "niconico:31946838": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 1 videos fetched (<5)",
+      "ts": "2027-01-02"
+    },
+    "niconico:5013570": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 2/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "niconico:35233530": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "niconico:119590204": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 3/5 videos >= 120s",
+      "ts": "2027-01-02"
+    },
+    "niconico:12410208": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "niconico:7699578": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 3 videos fetched (<5)",
+      "ts": "2027-01-02"
+    },
+    "niconico:37910597": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "niconico:28522580": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "niconico:633473": {
+      "status": "REJECTED_FILTER",
+      "reason": "low activity (0 uploads in 30d < 5)",
+      "ts": "2027-01-02"
+    },
+    "niconico:14967120": {
+      "status": "REJECTED_FILTER",
+      "reason": "only 4 videos fetched (<5)",
+      "ts": "2027-01-02"
+    },
+    "bilibili:3707007123065115": {
+      "status": "REJECTED_ACTIVE_YT_FB",
+      "matched": [
+        "https://www.youtube.com/watch?v=BzIiTsSnAzo",
+        "https://www.youtube.com/watch?v=dJOnWW_QxJo"
+      ],
+      "ts": "2027-01-02"
     }
   }
 }
